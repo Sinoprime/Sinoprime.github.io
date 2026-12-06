@@ -33,6 +33,7 @@
           <a href="#/orders" class="text-gray-600 hover:text-gray-900">Orders</a>
           <a href="#/addresses" class="text-gray-600 hover:text-gray-900 hidden sm:inline">Addresses</a>
           <a v-if="isAdmin" href="#/admin/orders" class="text-amber-600 font-semibold">Admin</a>
+          <a v-if="isAdmin" href="#/admin/settings" class="text-amber-600 font-semibold">Settings</a>
           <button @click="signOut" class="text-gray-500 hover:text-gray-900">Sign out</button>
         </template>
         <template v-else>
