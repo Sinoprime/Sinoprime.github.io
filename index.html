@@ -525,9 +525,7 @@
           <label class="block"><span class="text-xs text-gray-500">USDT TRC20 address</span>
             <input v-model="settingsForm.usdt_address" class="w-full border rounded-xl px-3 py-2 text-sm mt-1 font-mono" /></label>
           <label class="block"><span class="text-xs text-gray-500">PayPal link (paypal.me/...)</span>
-            <input v-model="settingsForm.paypal_link" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-          <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
-            <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <input v-model="settingsForm.paypal_link" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>          
 
           <div class="border-t pt-3 mt-1 space-y-3">
             <p class="text-xs font-bold text-gray-700">Homepage quick support button</p>
@@ -538,6 +536,8 @@
             <label class="block"><span class="text-xs text-gray-500">Button label</span>
               <input v-model="settingsForm.support_label" placeholder="Customer Support"
                      class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
+              <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
             <label class="block"><span class="text-xs text-gray-500">Button link (https://...)</span>
               <input v-model="settingsForm.support_url" placeholder="https://t.me/your_handle"
                      class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
