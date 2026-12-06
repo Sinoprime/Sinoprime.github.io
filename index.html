@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>ChinaBuy — China Shopping Agent</title>
+<title>PrimeBuy — China Shopping Agent</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -25,7 +25,7 @@
   <header class="bg-white border-b sticky top-0 z-20">
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
       <a href="#/home" class="font-extrabold text-lg tracking-tight">
-        <span class="text-amber-500">China</span>Buy
+        <span class="text-amber-500">Prime</span>Buy
       </a>
       <nav class="flex items-center gap-3 text-sm">
         <template v-if="session">
@@ -79,6 +79,12 @@
           <p class="text-sm text-gray-500 mt-1">Pay the deposit, then the international shipping fee when ready.</p>
         </div>
       </div>
+
+      <!-- 快捷客服按钮：由后台 Settings 控制 -->
+      <a v-if="settings.support_enabled && supportHref" :href="supportHref" target="_blank" rel="noopener"
+         class="fixed bottom-6 right-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-lg hover:bg-gray-800">
+        💬 {{ settings.support_label || 'Customer Support' }}
+      </a>
     </section>
 
     <!-- ================= LOGIN ================= -->
@@ -388,7 +394,7 @@
               <span class="chip" :class="statusMeta(o.status).cls">{{ statusMeta(o.status).label }}</span>
             </div>
             <p class="text-sm font-medium truncate mt-1">{{ o.product_title || o.product_url }}</p>
-            <p class="text-xs text-gray-400">{{ o.shop_profiles ? o.shop_profiles.email : o.user_id }}</p>
+            <p class="text-xs text-gray-400">{{ o.profile_email }}</p>
           </div>
           <p class="font-bold shrink-0">${{ money(totalOf(o)) }}</p>
         </a>
@@ -412,8 +418,8 @@
           <div class="text-xs text-gray-600 mt-2 space-y-0.5">
             <p v-if="currentOrder.variant"><b>Variant:</b> {{ currentOrder.variant }}</p>
             <p v-if="currentOrder.note"><b>Note:</b> {{ currentOrder.note }}</p>
-            <p><b>Customer:</b> {{ currentOrder.shop_profiles ? currentOrder.shop_profiles.email : currentOrder.user_id }}</p>
-            <p v-if="currentOrder.shop_addresses"><b>Ship to:</b> {{ currentOrder.shop_addresses.receiver }}, {{ currentOrder.shop_addresses.city }}, {{ currentOrder.shop_addresses.country }}</p>
+            <p><b>Customer:</b> {{ currentOrder.profile_email }}</p>
+            <p v-if="currentOrder.address"><b>Ship to:</b> {{ currentOrder.address.receiver }}, {{ currentOrder.address.city }}, {{ currentOrder.address.country }}</p>
           </div>
         </div>
 
@@ -521,6 +527,22 @@
             <input v-model="settingsForm.paypal_link" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
           <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
             <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+
+          <div class="border-t pt-3 mt-1 space-y-3">
+            <p class="text-xs font-bold text-gray-700">Homepage quick support button</p>
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" v-model="settingsForm.support_enabled" />
+              Show quick support button on homepage
+            </label>
+            <label class="block"><span class="text-xs text-gray-500">Button label</span>
+              <input v-model="settingsForm.support_label" placeholder="Customer Support"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <label class="block"><span class="text-xs text-gray-500">Button link (https://...)</span>
+              <input v-model="settingsForm.support_url" placeholder="https://t.me/your_handle"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <p class="text-[11px] text-gray-400">Leave the link empty to use the Telegram handle above.</p>
+          </div>
+
           <button @click="saveSettings" :disabled="submitting" class="btn w-full py-2.5 bg-gray-900 text-white">Save settings</button>
         </div>
       </div>
@@ -668,9 +690,21 @@
       const pendingPayments = ref([]);
       const settings = ref({
         service_fee_fixed: 5, service_fee_percent: 5,
-        usdt_address: '', paypal_link: '', support_telegram: ''
+        usdt_address: '', paypal_link: '', support_telegram: '',
+        support_enabled: true, support_label: 'Customer Support', support_url: ''
       });
       const settingsForm = ref({});
+
+      // 首页快捷客服按钮链接
+      const supportHref = computed(() => {
+        const s = settings.value || {};
+        if (s.support_url) return s.support_url;
+        if (s.support_telegram) {
+          const h = String(s.support_telegram).trim().replace(/^@/, '');
+          return h ? 'https://t.me/' + h : '';
+        }
+        return '';
+      });
 
       // ---------- auth ----------
       const authTab = ref('signin');
@@ -825,10 +859,21 @@
         loading.value = true;
         try {
           const { data, error } = await sb.from('shop_orders')
-            .select('*, shop_profiles(email)')
+            .select('*')
             .order('created_at', { ascending: false });
           if (error) throw error;
-          adminOrdersAll.value = data || [];
+
+          const list = data || [];
+          const ids = Array.from(new Set(list.map(o => o.user_id).filter(Boolean)));
+          const emailMap = {};
+          if (ids.length) {
+            const { data: profiles } = await sb.from('shop_profiles')
+              .select('id, email').in('id', ids);
+            (profiles || []).forEach(p => { emailMap[p.id] = p.email; });
+          }
+          adminOrdersAll.value = list.map(o => Object.assign({}, o, {
+            profile_email: emailMap[o.user_id] || o.user_id
+          }));
         } catch (e) { showBanner('Failed to load: ' + (e.message || '')); }
         finally { loading.value = false; }
       };
@@ -837,10 +882,29 @@
         loadingOrder.value = true;
         try {
           const { data, error } = await sb.from('shop_orders')
-            .select('*, shop_profiles(email), shop_addresses(*)')
+            .select('*')
             .eq('id', id).maybeSingle();
           if (error) throw error;
-          currentOrder.value = data;
+
+          let profileEmail = null;
+          let address = null;
+          if (data) {
+            const { data: prof } = await sb.from('shop_profiles')
+              .select('id, email').eq('id', data.user_id).maybeSingle();
+            profileEmail = prof ? prof.email : null;
+
+            if (data.address_id) {
+              const { data: addrRow } = await sb.from('shop_addresses')
+                .select('*').eq('id', data.address_id).maybeSingle();
+              address = addrRow || null;
+            }
+          }
+
+          currentOrder.value = data ? Object.assign({}, data, {
+            profile_email: profileEmail || data.user_id,
+            address
+          }) : null;
+
           quoteForm.value = {
             item_price: Number(data.item_price || 0),
             domestic_shipping: Number(data.domestic_shipping || 0),
@@ -1212,6 +1276,9 @@
             usdt_address: (settingsForm.value.usdt_address || '').trim(),
             paypal_link: (settingsForm.value.paypal_link || '').trim(),
             support_telegram: (settingsForm.value.support_telegram || '').trim(),
+            support_enabled: !!settingsForm.value.support_enabled,
+            support_label: (settingsForm.value.support_label || '').trim(),
+            support_url: (settingsForm.value.support_url || '').trim(),
             updated_at: new Date().toISOString()
           };
           const { error } = await sb.from('shop_settings').update(patch).eq('id', 1);
@@ -1277,7 +1344,7 @@
         route, session, isAdmin, banner, submitting, loading, loadingOrder, preview,
         orders, adminOrders, adminOrdersAll, adminFilter, adminTabs, adminCount,
         currentOrder, messages, msgDraft, addresses, pendingPayments,
-        settings, settingsForm,
+        settings, settingsForm, supportHref,
         authTab, authLoading, auth, submitAuth, signOut,
         money, fmtDate, statusMeta, depositOf, totalOf, paymentHint,
         orderForm, onProductFiles, submitOrder,
