@@ -58,7 +58,6 @@
         </p>
         <div class="mt-6 flex justify-center gap-3">
           <a href="#/new-order" class="btn px-6 py-3 bg-amber-400 text-gray-900">Start an order</a>
-          <a href="#/login" v-if="!session" class="btn px-6 py-3 border border-gray-300 text-gray-700">Sign in</a>
         </div>
       </div>
 
@@ -80,10 +79,11 @@
         </div>
       </div>
 
-      <!-- 快捷客服按钮：由后台 Settings 控制 -->
+      <!-- 快捷客服气泡：由后台 Settings 控制显示/隐藏、文字、链接 -->
       <a v-if="settings.support_enabled && supportHref" :href="supportHref" target="_blank" rel="noopener"
-         class="fixed bottom-6 right-5 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-lg hover:bg-gray-800">
-        💬 {{ settings.support_label || 'Customer Support' }}
+         class="fixed bottom-6 right-5 z-30 inline-flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-xl hover:bg-gray-800">
+        <span class="text-lg">💬</span>
+        <span>{{ settings.support_label || 'Customer Support' }}</span>
       </a>
     </section>
 
@@ -695,15 +695,18 @@
       });
       const settingsForm = ref({});
 
-      // 首页快捷客服按钮链接
+      // 首页快捷客服按钮链接（支持任意聊天工具链接或裸域名/账号）
       const supportHref = computed(() => {
         const s = settings.value || {};
-        if (s.support_url) return s.support_url;
-        if (s.support_telegram) {
-          const h = String(s.support_telegram).trim().replace(/^@/, '');
-          return h ? 'https://t.me/' + h : '';
+        const raw = String(s.support_url || '').trim();
+        if (raw) {
+          if (/^https?:\/\//i.test(raw)) return raw;
+          if (/^@/.test(raw)) return 'https://t.me/' + raw.slice(1);
+          if (/^[\w-]+(\.[\w-]+)+/i.test(raw)) return 'https://' + raw;
+          return raw;
         }
-        return '';
+        const h = String(s.support_telegram || '').trim().replace(/^@/, '');
+        return h ? 'https://t.me/' + h : '';
       });
 
       // ---------- auth ----------
