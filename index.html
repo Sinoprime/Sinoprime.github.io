@@ -8,6 +8,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
@@ -16,75 +17,82 @@
   .chip { display:inline-block; padding:2px 10px; border-radius:999px; font-size:11px; font-weight:600; }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:12px; font-weight:600; }
   .hide-scrollbar::-webkit-scrollbar { display:none; }
+  .row-err { background:#fef2f2; }
 </style>
 </head>
 <body>
 <div id="app" class="min-h-screen">
 
-  <!-- 顶部导航 -->
-  <header class="bg-white border-b sticky top-0 z-20">
+  <!-- ============ 顶部导航 ============ -->
+  <header class="bg-white border-b sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-      <a href="#/home" class="font-extrabold text-lg tracking-tight">
+      <a href="#/home" class="font-extrabold text-lg tracking-tight shrink-0">
         <span class="text-amber-500">Prime</span>Buy
       </a>
-      <nav class="flex items-center gap-3 text-sm">
+
+      <!-- 桌面端菜单 -->
+      <nav class="hidden md:flex items-center gap-4 text-sm">
         <template v-if="session">
-          <a href="#/new-order" class="text-gray-600 hover:text-gray-900">New Order</a>
           <a href="#/orders" class="text-gray-600 hover:text-gray-900">Orders</a>
-          <a href="#/addresses" class="text-gray-600 hover:text-gray-900 hidden sm:inline">Addresses</a>
+          <a href="#/addresses" class="text-gray-600 hover:text-gray-900">Addresses</a>
           <a v-if="isAdmin" href="#/admin/orders" class="text-amber-600 font-semibold">Admin</a>
-          <a v-if="isAdmin" href="#/admin/settings" class="text-amber-600 font-semibold">Settings</a>
+          <a href="#/settings" class="text-gray-600 hover:text-gray-900">Settings</a>
           <button @click="signOut" class="text-gray-500 hover:text-gray-900">Sign out</button>
         </template>
-        <template v-else>
-          <a href="#/login" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white">Sign in</a>
-        </template>
+        <a v-else href="#/login" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white">Sign in</a>
       </nav>
+
+      <!-- 手机端汉堡 -->
+      <button class="md:hidden p-2 -mr-2 text-2xl leading-none text-gray-700"
+              @click.stop="toggleMobileMenu" aria-label="Menu">☰</button>
+    </div>
+
+    <!-- 手机端下拉 -->
+    <div v-if="mobileMenu" class="md:hidden border-t bg-white" @click.stop>
+      <div class="px-4 py-2 flex flex-col text-sm">
+        <template v-if="session">
+          <a href="#/orders" class="py-2.5 border-b" @click="mobileMenu = false">Orders</a>
+          <a href="#/addresses" class="py-2.5 border-b" @click="mobileMenu = false">Addresses</a>
+          <a v-if="isAdmin" href="#/admin/orders" class="py-2.5 border-b text-amber-600 font-semibold"
+             @click="mobileMenu = false">Admin</a>
+          <a href="#/settings" class="py-2.5 border-b" @click="mobileMenu = false">Settings</a>
+          <button @click="mobileMenu = false; signOut()" class="py-2.5 text-left text-gray-500">Sign out</button>
+        </template>
+        <a v-else href="#/login" class="py-2.5" @click="mobileMenu = false">Sign in</a>
+      </div>
     </div>
   </header>
 
-  <!-- 提示条 -->
-  <div v-if="banner" class="fixed top-14 left-0 right-0 z-30 px-4 py-2 text-xs text-center text-white"
+  <div v-if="banner" class="fixed top-14 left-0 right-0 z-40 px-4 py-2 text-xs text-center text-white"
        :class="banner.type === 'error' ? 'bg-red-500' : 'bg-green-600'">{{ banner.text }}</div>
 
-  <main class="max-w-5xl mx-auto px-4 py-6">
+  <main class="max-w-5xl mx-auto px-4 pt-6 pb-24">
 
     <!-- ================= HOME ================= -->
     <section v-if="route.path === '/home'">
-      <div class="text-center py-12">
+      <div class="text-center py-10">
         <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Buy anything from China</h1>
         <p class="text-gray-500 mt-3 max-w-xl mx-auto">
           Paste a product link from Taobao, 1688, Weidian or Xianyu. We purchase it for you,
           inspect it, and ship it worldwide.
         </p>
-        <div class="mt-6 flex justify-center gap-3">
+        <div class="mt-6 flex justify-center">
           <a href="#/new-order" class="btn px-6 py-3 bg-amber-400 text-gray-900">Start an order</a>
         </div>
       </div>
 
-      <div class="grid sm:grid-cols-3 gap-4 mt-6">
-        <div class="card p-5">
-          <div class="text-2xl mb-2">1️⃣</div>
-          <h3 class="font-bold">Submit a link</h3>
-          <p class="text-sm text-gray-500 mt-1">Paste the product URL, add size/color notes and screenshots.</p>
-        </div>
-        <div class="card p-5">
-          <div class="text-2xl mb-2">2️⃣</div>
-          <h3 class="font-bold">Get a quote</h3>
-          <p class="text-sm text-gray-500 mt-1">We confirm availability and send you the total cost.</p>
-        </div>
-        <div class="card p-5">
-          <div class="text-2xl mb-2">3️⃣</div>
-          <h3 class="font-bold">Pay &amp; receive</h3>
-          <p class="text-sm text-gray-500 mt-1">Pay the deposit, then the international shipping fee when ready.</p>
-        </div>
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="card p-5"><div class="text-2xl mb-2">1️⃣</div><h3 class="font-bold">Submit a link</h3>
+          <p class="text-sm text-gray-500 mt-1">Paste the product URL, add size/color notes and screenshots.</p></div>
+        <div class="card p-5"><div class="text-2xl mb-2">2️⃣</div><h3 class="font-bold">Get a quote</h3>
+          <p class="text-sm text-gray-500 mt-1">We confirm availability and send you the total cost.</p></div>
+        <div class="card p-5"><div class="text-2xl mb-2">3️⃣</div><h3 class="font-bold">Pay &amp; receive</h3>
+          <p class="text-sm text-gray-500 mt-1">Pay the deposit, then the international shipping fee when ready.</p></div>
       </div>
 
-      <!-- 快捷客服气泡：由后台 Settings 控制显示/隐藏、文字、链接 -->
       <a v-if="settings.support_enabled && supportHref" :href="supportHref" target="_blank" rel="noopener"
          class="fixed bottom-6 right-5 z-30 inline-flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-xl hover:bg-gray-800">
-        <span class="text-lg">💬</span>
-        <span>{{ settings.support_label || 'Customer Support' }}</span>
+        <span class="text-lg">💬</span><span>{{ settings.support_label || 'Customer Support' }}</span>
       </a>
     </section>
 
@@ -99,96 +107,155 @@
                   :class="['flex-1 py-2 rounded-lg text-sm font-semibold',
                            authTab === 'signup' ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600']">Sign up</button>
         </div>
-
         <div class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
-            <input v-model="auth.email" type="email" placeholder="you@example.com"
-                   class="w-full border rounded-xl px-3 py-2.5 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
-            <input v-model="auth.password" type="password" placeholder="At least 6 characters"
-                   class="w-full border rounded-xl px-3 py-2.5 text-sm" @keyup.enter="submitAuth" />
-          </div>
-
+          <input v-model="auth.email" type="email" placeholder="you@example.com"
+                 class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+          <input v-model="auth.password" type="password" placeholder="Password (min 6 chars)"
+                 class="w-full border rounded-xl px-3 py-2.5 text-sm" @keyup.enter="submitAuth" />
           <button @click="submitAuth" :disabled="authLoading"
                   class="btn w-full py-3 bg-amber-400 text-gray-900 disabled:opacity-50">
             {{ authLoading ? 'Please wait…' : (authTab === 'signin' ? 'Sign in' : 'Create account') }}
           </button>
-
-          <p v-if="auth.msg" class="text-xs leading-relaxed"
-             :class="auth.error ? 'text-red-600' : 'text-green-700'">{{ auth.msg }}</p>
+          <p v-if="auth.msg" class="text-xs leading-relaxed" :class="auth.error ? 'text-red-600' : 'text-green-700'">{{ auth.msg }}</p>
         </div>
       </div>
-
-      <p class="text-center text-xs text-gray-400 mt-4">
-        After signing up, check your inbox to confirm your email before signing in.
-      </p>
+      <p class="text-center text-xs text-gray-400 mt-4">After signing up, confirm your email before signing in.</p>
     </section>
 
     <!-- ================= NEW ORDER ================= -->
     <section v-else-if="route.path === '/new-order'">
-      <div class="card p-5 max-w-2xl mx-auto">
-        <h2 class="font-bold text-lg mb-1">New order</h2>
-        <p class="text-xs text-gray-500 mb-4">Paste the product link and add any details we need to buy it correctly.</p>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-lg">New order</h2>
+        <div class="flex bg-gray-100 rounded-xl p-1 text-xs font-semibold">
+          <button @click="orderMode = 'single'"
+                  :class="['px-3 py-1.5 rounded-lg', orderMode === 'single' ? 'bg-white shadow-sm' : 'text-gray-500']">Single</button>
+          <button @click="orderMode = 'batch'"
+                  :class="['px-3 py-1.5 rounded-lg', orderMode === 'batch' ? 'bg-white shadow-sm' : 'text-gray-500']">Batch</button>
+        </div>
+      </div>
 
+      <!-- ---------- 单个 ---------- -->
+      <div v-if="orderMode === 'single'" class="card p-5 max-w-2xl mx-auto">
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Product link <span class="text-red-500">*</span></label>
-            <input v-model="orderForm.url" placeholder="https://item.taobao.com/..."
-                   class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+            <input v-model="orderForm.url" placeholder="https://item.taobao.com/..." class="w-full border rounded-xl px-3 py-2.5 text-sm" />
           </div>
-
           <div class="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-gray-600 mb-1">Product name (optional)</label>
-              <input v-model="orderForm.title" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-600 mb-1">Quantity</label>
-              <input v-model.number="orderForm.quantity" type="number" min="1"
-                     class="w-full border rounded-xl px-3 py-2.5 text-sm" />
-            </div>
+            <div><label class="block text-xs font-semibold text-gray-600 mb-1">Product name (optional)</label>
+              <input v-model="orderForm.title" class="w-full border rounded-xl px-3 py-2.5 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-gray-600 mb-1">Quantity</label>
+              <input v-model.number="orderForm.quantity" type="number" min="1" class="w-full border rounded-xl px-3 py-2.5 text-sm" /></div>
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Size / color / variant</label>
-            <input v-model="orderForm.variant" placeholder="e.g. Size L, black"
-                   class="w-full border rounded-xl px-3 py-2.5 text-sm" />
-          </div>
-
+          <div><label class="block text-xs font-semibold text-gray-600 mb-1">Size / color / variant</label>
+            <input v-model="orderForm.variant" placeholder="e.g. Size L, black" class="w-full border rounded-xl px-3 py-2.5 text-sm" /></div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Screenshots (optional, up to 3)</label>
-            <label for="prodFiles" class="inline-block cursor-pointer px-3 py-2 rounded-xl border border-gray-300 bg-gray-50 text-xs font-medium">
-              Choose files
-            </label>
+            <label for="prodFiles" class="inline-block cursor-pointer px-3 py-2 rounded-xl border border-gray-300 bg-gray-50 text-xs font-medium">Choose files</label>
             <input id="prodFiles" type="file" multiple accept="image/*" class="hidden" style="display:none" @change="onProductFiles" />
-            <p class="text-[11px] text-gray-400 mt-1">Helps us find the exact item.</p>
             <p v-if="orderForm.files.length" class="text-xs text-green-600 mt-1">{{ orderForm.files.length }} file(s) selected</p>
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Notes for the agent</label>
-            <textarea v-model="orderForm.note" rows="3" placeholder="Any special instructions?"
-                      class="w-full border rounded-xl px-3 py-2.5 text-sm"></textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Shipping address</label>
+          <div><label class="block text-xs font-semibold text-gray-600 mb-1">Notes</label>
+            <textarea v-model="orderForm.note" rows="3" class="w-full border rounded-xl px-3 py-2.5 text-sm"></textarea></div>
+          <div><label class="block text-xs font-semibold text-gray-600 mb-1">Shipping address</label>
             <select v-model="orderForm.address_id" class="w-full border rounded-xl px-3 py-2.5 text-sm">
               <option :value="null">— Select an address —</option>
-              <option v-for="a in addresses" :key="a.id" :value="a.id">
-                {{ a.receiver }} · {{ a.city }}, {{ a.country }}
-              </option>
+              <option v-for="a in addresses" :key="a.id" :value="a.id">{{ a.receiver }} · {{ a.city }}, {{ a.country }}</option>
             </select>
-            <a href="#/addresses" class="text-xs text-blue-600 underline mt-1 inline-block">Manage addresses</a>
+            <a href="#/addresses" class="text-xs text-blue-600 underline mt-1 inline-block">Manage addresses</a></div>
+          <button @click="submitOrder" :disabled="submitting" class="btn w-full py-3 bg-amber-400 text-gray-900 disabled:opacity-50">
+            {{ submitting ? 'Submitting…' : 'Submit order' }}</button>
+        </div>
+      </div>
+
+      <!-- ---------- 批量 ---------- -->
+      <div v-else class="space-y-4 max-w-3xl mx-auto">
+        <div class="card p-5">
+          <h3 class="font-bold text-sm mb-1">Add items one by one</h3>
+          <p class="text-xs text-gray-500 mb-3">Fill in an item, then collapse it and add the next one.</p>
+
+          <div v-for="(it, idx) in batchItems" :key="it.key" class="border rounded-xl mb-2">
+            <!-- 折叠摘要 -->
+            <div v-if="it.collapsed" class="flex items-center gap-2 px-3 py-2.5 text-sm">
+              <span class="font-semibold shrink-0">Item #{{ idx + 1 }}</span>
+              <span class="text-gray-500 truncate flex-1">{{ shortUrl(it.url) }} | Qty: {{ it.quantity }}</span>
+              <button @click="it.collapsed = false" class="text-xs text-blue-600 px-1">Edit</button>
+              <button @click="removeBatchItem(idx)" class="text-xs text-red-500 px-1">✕</button>
+            </div>
+
+            <!-- 展开表单 -->
+            <div v-else class="p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-gray-600">Item #{{ idx + 1 }}</span>
+                <button v-if="batchItems.length > 1" @click="removeBatchItem(idx)" class="text-xs text-red-500">Remove</button>
+              </div>
+              <input v-model="it.url" placeholder="Product link *" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input v-model.number="it.quantity" type="number" min="1" placeholder="Quantity" class="border rounded-xl px-3 py-2 text-sm" />
+                <input v-model="it.variant" placeholder="Size / color / variant" class="border rounded-xl px-3 py-2 text-sm" />
+              </div>
+              <input v-model="it.note" placeholder="Notes (optional)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+              <div v-if="batchItems.length > 1" class="text-right">
+                <button @click="it.collapsed = true" class="text-xs text-green-700 font-semibold">✓ Save &amp; collapse</button>
+              </div>
+            </div>
           </div>
 
-          <button @click="submitOrder" :disabled="submitting"
-                  class="btn w-full py-3 bg-amber-400 text-gray-900 disabled:opacity-50">
-            {{ submitting ? 'Submitting…' : 'Submit order' }}
+          <button @click="addBatchItem"
+                  class="w-full py-2.5 rounded-xl border-2 border-dashed border-amber-400 text-amber-700 text-sm font-semibold">
+            + Add Another Item
           </button>
+
+          <button @click="submitBatch" :disabled="submitting"
+                  class="btn w-full py-3 mt-3 bg-amber-400 text-gray-900 disabled:opacity-50">
+            {{ submitting ? 'Submitting…' : 'Submit All (' + batchItems.length + ') Items for Quote' }}</button>
+        </div>
+
+        <!-- Excel 导入 -->
+        <div class="card p-5">
+          <h3 class="font-bold text-sm mb-1">Bulk upload via Excel / CSV</h3>
+          <p class="text-xs text-gray-500 mb-3">Download the template, fill it in, then upload.</p>
+
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button @click="downloadTemplate" class="btn px-4 py-2 bg-gray-900 text-white text-sm">⬇ Download Sample Template (.xlsx)</button>
+            <label for="bulkFile" class="btn px-4 py-2 bg-gray-100 text-gray-700 text-sm cursor-pointer">⬆ Upload .xlsx / .csv</label>
+            <input id="bulkFile" type="file" accept=".xlsx,.csv" class="hidden" style="display:none" @change="onBulkFile" />
+          </div>
+
+          <p v-if="bulkFileName" class="text-xs text-gray-500 mb-2">File: {{ bulkFileName }}</p>
+          <p v-if="bulkNotice" class="text-xs text-amber-700 mb-2">{{ bulkNotice }}</p>
+
+          <div v-if="bulkRows.length" class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-left text-gray-500 border-b">
+                  <th class="py-1.5 pr-2">#</th>
+                  <th class="py-1.5 pr-2">Link *</th>
+                  <th class="py-1.5 pr-2 w-16">Qty *</th>
+                  <th class="py-1.5 pr-2">Variant</th>
+                  <th class="py-1.5 pr-2">Notes</th>
+                  <th class="py-1.5 w-10"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(r, i) in bulkRows" :key="i" :class="r.error ? 'row-err' : ''">
+                  <td class="py-1 pr-2 text-gray-400">{{ i + 1 }}</td>
+                  <td class="py-1 pr-2"><input v-model="r.url" @input="validateRow(r)" class="w-full border rounded px-2 py-1" /></td>
+                  <td class="py-1 pr-2"><input v-model="r.quantity" @input="validateRow(r)" class="w-full border rounded px-2 py-1" /></td>
+                  <td class="py-1 pr-2"><input v-model="r.variant" class="w-full border rounded px-2 py-1" /></td>
+                  <td class="py-1 pr-2"><input v-model="r.note" class="w-full border rounded px-2 py-1" /></td>
+                  <td class="py-1"><button @click="removeBulkRow(i)" class="text-red-500">✕</button></td>
+                </tr>
+              </tbody>
+            </table>
+            <p v-for="(r, i) in bulkRows" :key="'e' + i" v-show="r.error" class="text-[11px] text-red-600 mt-1">
+              Row {{ i + 1 }}: {{ r.error }}
+            </p>
+
+            <button @click="submitBulk" :disabled="submitting || !bulkValidCount"
+                    class="btn w-full py-2.5 mt-3 bg-green-600 text-white text-sm disabled:opacity-50">
+              {{ submitting ? 'Submitting…' : 'Confirm & Submit Batch (' + bulkValidCount + ' valid)' }}</button>
+          </div>
         </div>
       </div>
     </section>
@@ -201,36 +268,51 @@
       </div>
 
       <div v-if="loading" class="text-center text-gray-400 py-10 text-sm">Loading…</div>
-      <div v-else-if="!orders.length" class="card p-10 text-center text-gray-400 text-sm">
-        No orders yet.
-      </div>
 
-      <div v-else class="space-y-3">
-        <a v-for="o in orders" :key="o.id" :href="'#/orders/' + o.id"
-           class="card p-4 flex items-center justify-between gap-3 hover:shadow-md transition">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-xs text-gray-500">{{ o.order_no }}</span>
-              <span class="chip" :class="statusMeta(o.status).cls">{{ statusMeta(o.status).label }}</span>
+      <template v-else>
+        <div v-if="orders.length" class="card p-3 mb-3 flex items-center gap-3 text-sm">
+          <label class="flex items-center gap-2">
+            <input type="checkbox" :checked="allSelected" @change="toggleSelectAll" />
+            <span class="text-gray-600">Select All</span>
+          </label>
+          <button @click="deleteSelected" :disabled="!selectedIds.length || submitting"
+                  class="btn ml-auto px-3 py-1.5 bg-red-600 text-white text-xs disabled:opacity-40">
+            Delete Selected ({{ selectedIds.length }})
+          </button>
+        </div>
+
+        <div v-if="!orders.length" class="card p-10 text-center text-gray-400 text-sm">No orders yet.</div>
+
+        <div class="space-y-3">
+          <div v-for="o in orders" :key="o.id" class="card p-4 flex items-start gap-3">
+            <input type="checkbox" class="mt-1" :value="o.id" v-model="selectedIds"
+                   :disabled="!isSelectable(o)" :title="isSelectable(o) ? '' : 'Only unpaid or cancelled orders can be selected'" />
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs text-gray-500">{{ o.order_no }}</span>
+                <span class="chip" :class="statusMeta(o.status).cls">{{ statusMeta(o.status).label }}</span>
+              </div>
+              <a :href="'#/orders/' + o.id" class="font-medium text-sm truncate block mt-1">{{ o.product_title || o.product_url }}</a>
+              <p class="text-xs text-gray-400">{{ fmtDate(o.created_at) }}</p>
             </div>
-            <p class="font-medium text-sm truncate mt-1">{{ o.product_title || o.product_url }}</p>
-            <p class="text-xs text-gray-400">{{ fmtDate(o.created_at) }}</p>
+
+            <div class="text-right shrink-0">
+              <p class="font-bold">${{ money(totalOf(o)) }}</p>
+              <div class="flex gap-2 justify-end mt-1">
+                <button v-if="o.status === 'NEW'" @click="openEdit(o)" class="text-xs text-blue-600">Edit</button>
+                <a :href="'#/orders/' + o.id" class="text-xs text-gray-500">View</a>
+              </div>
+            </div>
           </div>
-          <div class="text-right shrink-0">
-            <p class="font-bold">${{ money(totalOf(o)) }}</p>
-            <p class="text-[11px] text-gray-400">{{ o.payment_status }}</p>
-          </div>
-        </a>
-      </div>
+        </div>
+      </template>
     </section>
 
     <!-- ================= ORDER DETAIL ================= -->
     <section v-else-if="route.path.startsWith('/orders/') && route.path !== '/orders'">
       <div v-if="loadingOrder" class="text-center text-gray-400 py-10 text-sm">Loading order…</div>
-
-      <div v-else-if="!currentOrder" class="card p-10 text-center text-gray-400 text-sm">
-        Order not found.
-      </div>
+      <div v-else-if="!currentOrder" class="card p-10 text-center text-gray-400 text-sm">Order not found.</div>
 
       <template v-else>
         <div class="flex items-center justify-between mb-3">
@@ -239,82 +321,56 @@
         </div>
 
         <div class="card p-5 mb-4">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs text-gray-400 font-mono">{{ currentOrder.order_no }}</p>
-              <h2 class="font-bold text-gray-900 mt-1 break-words">{{ currentOrder.product_title || 'Product' }}</h2>
-              <a :href="currentOrder.product_url" target="_blank" rel="noopener"
-                 class="text-xs text-blue-600 underline break-all">{{ currentOrder.product_url }}</a>
-            </div>
-          </div>
-
+          <p class="text-xs text-gray-400 font-mono">{{ currentOrder.order_no }}</p>
+          <h2 class="font-bold text-gray-900 mt-1 break-words">{{ currentOrder.product_title || 'Product' }}</h2>
+          <a :href="currentOrder.product_url" target="_blank" rel="noopener" class="text-xs text-blue-600 underline break-all">{{ currentOrder.product_url }}</a>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
-            <div v-for="(img, i) in (currentOrder.product_images || [])" :key="i">
-              <img :src="img" class="w-full h-24 object-cover rounded-lg border cursor-pointer" @click="preview = img" />
-            </div>
+            <img v-for="(img, i) in (currentOrder.product_images || [])" :key="i" :src="img"
+                 class="w-full h-24 object-cover rounded-lg border cursor-pointer" @click="preview = img" />
           </div>
-
           <div v-if="currentOrder.variant || currentOrder.note" class="mt-3 text-xs text-gray-600 space-y-1">
             <p v-if="currentOrder.variant"><b>Variant:</b> {{ currentOrder.variant }}</p>
             <p v-if="currentOrder.note"><b>Note:</b> {{ currentOrder.note }}</p>
           </div>
+          <button v-if="currentOrder.status === 'NEW'" @click="openEdit(currentOrder)"
+                  class="btn mt-3 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs">Edit order</button>
         </div>
 
-        <!-- 费用与付款 -->
         <div class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-3">Cost breakdown</h3>
           <div class="text-sm space-y-1.5">
             <div class="flex justify-between"><span class="text-gray-500">Item price</span><span>${{ money(currentOrder.item_price) }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Domestic shipping (to warehouse)</span><span>${{ money(currentOrder.domestic_shipping) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Domestic shipping</span><span>${{ money(currentOrder.domestic_shipping) }}</span></div>
             <div class="flex justify-between"><span class="text-gray-500">Service fee</span><span>${{ money(currentOrder.service_fee) }}</span></div>
-            <div class="flex justify-between" v-if="Number(currentOrder.insurance) > 0">
-              <span class="text-gray-500">Insurance</span><span>${{ money(currentOrder.insurance) }}</span></div>
-            <div class="flex justify-between font-semibold border-t pt-1.5 mt-1.5">
-              <span>Deposit (pay now)</span><span>${{ money(depositOf(currentOrder)) }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">International shipping (later)</span><span>${{ money(currentOrder.intl_shipping) }}</span></div>
-            <div class="flex justify-between font-bold text-base border-t pt-1.5 mt-1.5">
-              <span>Total</span><span>${{ money(totalOf(currentOrder)) }}</span></div>
+            <div class="flex justify-between" v-if="Number(currentOrder.insurance) > 0"><span class="text-gray-500">Insurance</span><span>${{ money(currentOrder.insurance) }}</span></div>
+            <div class="flex justify-between font-semibold border-t pt-1.5 mt-1.5"><span>Deposit</span><span>${{ money(depositOf(currentOrder)) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Int'l shipping</span><span>${{ money(currentOrder.intl_shipping) }}</span></div>
+            <div class="flex justify-between font-bold text-base border-t pt-1.5 mt-1.5"><span>Total</span><span>${{ money(totalOf(currentOrder)) }}</span></div>
           </div>
-
           <p class="text-xs mt-3" :class="paymentHint(currentOrder).cls">{{ paymentHint(currentOrder).text }}</p>
 
-          <!-- 客户操作 -->
           <div v-if="!isAdmin" class="mt-4 flex flex-wrap gap-2">
-            <button v-if="currentOrder.status === 'QUOTED'" @click="acceptQuote"
-                    class="btn px-4 py-2 bg-green-600 text-white text-sm">Accept quote</button>
-
-            <button v-if="canPayDeposit" @click="openPay('deposit')"
-                    class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay deposit ${{ money(depositOf(currentOrder)) }}</button>
-
-            <button v-if="canPayFinal" @click="openPay('final')"
-                    class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay int'l shipping ${{ money(currentOrder.intl_shipping) }}</button>
-
-            <button v-if="currentOrder.status === 'SHIPPED'" @click="confirmReceived"
-                    class="btn px-4 py-2 bg-gray-900 text-white text-sm">Confirm received</button>
-
-            <button v-if="['NEW','QUOTED'].includes(currentOrder.status)" @click="cancelOrder"
-                    class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel order</button>
+            <button v-if="currentOrder.status === 'QUOTED'" @click="acceptQuote" class="btn px-4 py-2 bg-green-600 text-white text-sm">Accept quote</button>
+            <button v-if="canPayDeposit" @click="openPay('deposit')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay deposit ${{ money(depositOf(currentOrder)) }}</button>
+            <button v-if="canPayFinal" @click="openPay('final')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay int'l shipping ${{ money(currentOrder.intl_shipping) }}</button>
+            <button v-if="currentOrder.status === 'SHIPPED'" @click="confirmReceived" class="btn px-4 py-2 bg-gray-900 text-white text-sm">Confirm received</button>
+            <button v-if="['NEW','QUOTED'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
           </div>
         </div>
 
-        <!-- 物流 -->
         <div v-if="currentOrder.tracking_number" class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-2">Tracking</h3>
           <p class="text-sm"><b>{{ currentOrder.tracking_type === 'international' ? 'International' : 'Domestic' }}:</b>
             <span class="font-mono">{{ currentOrder.tracking_number }}</span>
-            <span v-if="currentOrder.carrier" class="text-gray-500"> · {{ currentOrder.carrier }}</span>
-          </p>
+            <span v-if="currentOrder.carrier" class="text-gray-500"> · {{ currentOrder.carrier }}</span></p>
         </div>
 
-        <!-- 消息 -->
         <div class="card p-5">
           <h3 class="font-bold text-sm mb-3">Messages</h3>
           <div class="space-y-2 max-h-64 overflow-y-auto mb-3">
             <div v-for="m in messages" :key="m.id" class="text-xs p-2.5 rounded-xl"
                  :class="m.sender === 'admin' ? 'bg-amber-50 border border-amber-200' : 'bg-gray-50 border border-gray-200'">
-              <p class="font-semibold mb-0.5" :class="m.sender === 'admin' ? 'text-amber-700' : 'text-gray-600'">
-                {{ m.sender === 'admin' ? 'Agent' : 'You' }}
-              </p>
+              <p class="font-semibold mb-0.5">{{ m.sender === 'admin' ? 'Agent' : 'You' }}</p>
               <p class="text-gray-800 whitespace-pre-wrap">{{ m.body }}</p>
               <p class="text-[10px] text-gray-400 mt-1">{{ fmtDate(m.created_at) }}</p>
             </div>
@@ -333,8 +389,7 @@
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-bold text-lg">Addresses</h2>
         <button @click="showAddressForm = !showAddressForm" class="btn px-4 py-2 bg-amber-400 text-gray-900 text-sm">
-          {{ showAddressForm ? 'Close' : '+ Add address' }}
-        </button>
+          {{ showAddressForm ? 'Close' : '+ Add address' }}</button>
       </div>
 
       <div v-if="showAddressForm" class="card p-5 mb-4">
@@ -349,11 +404,8 @@
           <input v-model="addr.address2" placeholder="Address line 2" class="border rounded-xl px-3 py-2.5 text-sm sm:col-span-2" />
         </div>
         <div class="flex items-center gap-2 mt-3">
-          <label class="text-xs text-gray-600 flex items-center gap-1">
-            <input type="checkbox" v-model="addr.is_default" /> Set as default
-          </label>
-          <button @click="saveAddress" :disabled="submitting"
-                  class="btn ml-auto px-5 py-2 bg-gray-900 text-white text-sm">Save</button>
+          <label class="text-xs text-gray-600 flex items-center gap-1"><input type="checkbox" v-model="addr.is_default" /> Default</label>
+          <button @click="saveAddress" :disabled="submitting" class="btn ml-auto px-5 py-2 bg-gray-900 text-white text-sm">Save</button>
         </div>
       </div>
 
@@ -371,24 +423,47 @@
       </div>
     </section>
 
-    <!-- ================= ADMIN: ORDERS ================= -->
+    <!-- ================= SETTINGS (profile) ================= -->
+    <section v-else-if="route.path === '/settings'">
+      <h2 class="font-bold text-lg mb-4">Settings</h2>
+      <div class="card p-5 max-w-xl space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
+          <input :value="profileEmail" disabled class="w-full border rounded-xl px-3 py-2.5 text-sm bg-gray-50 text-gray-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Display name</label>
+          <input v-model="profileForm.display_name" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">New password (optional)</label>
+          <input v-model="profileForm.password" type="password" placeholder="Leave empty to keep current"
+                 class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <button @click="saveProfile" :disabled="submitting" class="btn w-full py-2.5 bg-gray-900 text-white">Save changes</button>
+        <button @click="signOut" class="btn w-full py-2.5 bg-gray-100 text-gray-700">Sign out</button>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN ================= -->
     <section v-else-if="route.path === '/admin/orders'">
       <div class="flex items-center justify-between mb-3">
         <h2 class="font-bold text-lg">Order queue</h2>
-        <a href="#/admin/payments" class="btn px-4 py-2 bg-gray-900 text-white text-sm">Payments</a>
+        <div class="flex gap-2">
+          <a href="#/admin/payments" class="btn px-3 py-2 bg-gray-900 text-white text-sm">Payments</a>
+          <a href="#/admin/settings" class="btn px-3 py-2 bg-gray-100 text-gray-700 text-sm">Settings</a>
+        </div>
       </div>
 
       <div class="flex gap-1 overflow-x-auto hide-scrollbar mb-4">
         <button v-for="t in adminTabs" :key="t.key" @click="adminFilter = t.key"
                 :class="['px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap',
                          adminFilter === t.key ? 'bg-amber-400 text-gray-900' : 'bg-white text-gray-600 border']">
-          {{ t.label }} ({{ adminCount(t.key) }})
-        </button>
+          {{ t.label }} ({{ adminCount(t.key) }})</button>
       </div>
 
       <div class="space-y-2">
-        <a v-for="o in adminOrders" :key="o.id" :href="'#/admin/orders/' + o.id"
-           class="card p-4 flex items-center justify-between gap-3">
+        <a v-for="o in adminOrders" :key="o.id" :href="'#/admin/orders/' + o.id" class="card p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-mono text-xs text-gray-500">{{ o.order_no }}</span>
@@ -403,7 +478,6 @@
       </div>
     </section>
 
-    <!-- ================= ADMIN: ORDER EDIT ================= -->
     <section v-else-if="route.path.startsWith('/admin/orders/')">
       <div v-if="!currentOrder" class="text-center text-gray-400 py-10 text-sm">Loading…</div>
       <template v-else>
@@ -424,7 +498,6 @@
           </div>
         </div>
 
-        <!-- 报价 -->
         <div class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-3">Quote (USD)</h3>
           <div class="grid grid-cols-2 gap-3 text-sm">
@@ -440,12 +513,10 @@
           <div class="flex items-center justify-between mt-3">
             <p class="text-sm font-bold">Deposit: ${{ money(depositOf(quoteForm)) }}</p>
             <button @click="saveQuote" :disabled="submitting" class="btn px-4 py-2 bg-gray-900 text-white text-sm">
-              {{ currentOrder.status === 'NEW' ? 'Send quote' : 'Update quote' }}
-            </button>
+              {{ currentOrder.status === 'NEW' ? 'Send quote' : 'Update quote' }}</button>
           </div>
         </div>
 
-        <!-- 国际运费 -->
         <div class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-2">International shipping</h3>
           <div class="flex gap-2 items-end">
@@ -455,20 +526,15 @@
           </div>
         </div>
 
-        <!-- 状态操作 -->
         <div class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-3">Actions</h3>
           <div class="flex flex-wrap gap-2">
-            <button v-if="currentOrder.status === 'PURCHASING'" @click="setStatus('PURCHASED')"
-                    class="btn px-4 py-2 bg-green-600 text-white text-sm">Mark purchased</button>
-            <button v-if="currentOrder.status === 'FINAL_PAID'" @click="openShip"
-                    class="btn px-4 py-2 bg-gray-900 text-white text-sm">Ship &amp; add tracking</button>
-            <button v-if="!['SHIPPED','COMPLETED','CANCELLED'].includes(currentOrder.status)" @click="cancelOrder"
-                    class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
+            <button v-if="currentOrder.status === 'PURCHASING'" @click="setStatus('PURCHASED')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Mark purchased</button>
+            <button v-if="currentOrder.status === 'FINAL_PAID'" @click="openShip" class="btn px-4 py-2 bg-gray-900 text-white text-sm">Ship &amp; add tracking</button>
+            <button v-if="!['SHIPPED','COMPLETED','CANCELLED'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
           </div>
         </div>
 
-        <!-- 消息 -->
         <div class="card p-5">
           <h3 class="font-bold text-sm mb-3">Messages</h3>
           <div class="space-y-2 max-h-64 overflow-y-auto mb-3">
@@ -487,22 +553,20 @@
       </template>
     </section>
 
-    <!-- ================= ADMIN: PAYMENTS ================= -->
     <section v-else-if="route.path === '/admin/payments'">
       <div class="flex items-center justify-between mb-4">
         <h2 class="font-bold text-lg">Payments to verify</h2>
         <a href="#/admin/orders" class="text-sm text-gray-500">Orders &rarr;</a>
       </div>
-
       <div class="space-y-3">
         <div v-for="p in pendingPayments" :key="p.id" class="card p-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-xs font-mono text-gray-400">{{ p.shop_orders ? p.shop_orders.order_no : p.order_id }}</p>
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-mono text-gray-400">{{ p.order_no || ('#' + p.order_id) }}</p>
               <p class="font-bold">${{ money(p.amount) }} <span class="text-xs font-normal text-gray-500">· {{ p.stage }}</span></p>
-              <p class="text-xs text-gray-500">{{ p.method }} · ref: {{ p.reference || '—' }}</p>
+              <p class="text-xs text-gray-500 truncate">{{ p.method }} · ref: {{ p.reference || '—' }}</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2 shrink-0">
               <a v-if="p.proof_url" :href="p.proof_url" target="_blank" class="text-xs text-blue-600 underline self-center">proof</a>
               <button @click="verifyPayment(p, true)" class="btn px-3 py-1.5 bg-green-600 text-white text-xs">Verify</button>
               <button @click="verifyPayment(p, false)" class="btn px-3 py-1.5 bg-gray-100 text-red-600 text-xs">Reject</button>
@@ -513,35 +577,33 @@
       </div>
     </section>
 
-    <!-- ================= ADMIN: SETTINGS ================= -->
     <section v-else-if="route.path === '/admin/settings'">
-      <h2 class="font-bold text-lg mb-4">Settings</h2>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-lg">Store settings</h2>
+        <a href="#/admin/orders" class="text-sm text-gray-500">Orders &rarr;</a>
+      </div>
       <div class="card p-5 max-w-xl">
         <div class="space-y-3 text-sm">
           <label class="block"><span class="text-xs text-gray-500">Service fee — fixed (USD)</span>
             <input v-model.number="settingsForm.service_fee_fixed" type="number" step="0.5" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-          <label class="block"><span class="text-xs text-gray-500">Service fee — percent of item price (%)</span>
+          <label class="block"><span class="text-xs text-gray-500">Service fee — percent (%)</span>
             <input v-model.number="settingsForm.service_fee_percent" type="number" step="0.5" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
           <label class="block"><span class="text-xs text-gray-500">USDT TRC20 address</span>
             <input v-model="settingsForm.usdt_address" class="w-full border rounded-xl px-3 py-2 text-sm mt-1 font-mono" /></label>
-          <label class="block"><span class="text-xs text-gray-500">PayPal link (paypal.me/...)</span>
-            <input v-model="settingsForm.paypal_link" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>          
+          <label class="block"><span class="text-xs text-gray-500">PayPal link</span>
+            <input v-model="settingsForm.paypal_link" placeholder="https://paypal.me/..." class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+          <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
+            <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
 
           <div class="border-t pt-3 mt-1 space-y-3">
             <p class="text-xs font-bold text-gray-700">Homepage quick support button</p>
             <label class="flex items-center gap-2 text-sm">
-              <input type="checkbox" v-model="settingsForm.support_enabled" />
-              Show quick support button on homepage
-            </label>
+              <input type="checkbox" v-model="settingsForm.support_enabled" /> Show quick support button on homepage</label>
             <label class="block"><span class="text-xs text-gray-500">Button label</span>
-              <input v-model="settingsForm.support_label" placeholder="Customer Support"
-                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-            <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
-              <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-            <label class="block"><span class="text-xs text-gray-500">Button link (https://...)</span>
-              <input v-model="settingsForm.support_url" placeholder="https://t.me/your_handle"
-                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-            <p class="text-[11px] text-gray-400">Leave the link empty to use the Telegram handle above.</p>
+              <input v-model="settingsForm.support_label" placeholder="Customer Support" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <label class="block"><span class="text-xs text-gray-500">Button link (any URL)</span>
+              <input v-model="settingsForm.support_url" placeholder="https://t.me/your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <p class="text-[11px] text-gray-400">Leave empty to use the Telegram handle above.</p>
           </div>
 
           <button @click="saveSettings" :disabled="submitting" class="btn w-full py-2.5 bg-gray-900 text-white">Save settings</button>
@@ -558,46 +620,37 @@
   <div v-if="payModal" class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-sm rounded-2xl p-5">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="font-bold">Pay {{ payStage === 'deposit' ? 'deposit' : 'international shipping' }}</h3>
+        <h3 class="font-bold">Pay {{ payStage === 'deposit' ? 'deposit' : 'shipping' }}</h3>
         <button @click="payModal = false" class="text-gray-400 text-xl">&times;</button>
       </div>
-
       <p class="text-2xl font-extrabold mb-4">${{ money(payAmount) }}</p>
-
       <div class="space-y-2 mb-4">
-        <label v-for="m in payMethods" :key="m.key"
-               class="flex items-center gap-2 border rounded-xl px-3 py-2.5 text-sm cursor-pointer"
+        <label v-for="m in payMethods" :key="m.key" class="flex items-center gap-2 border rounded-xl px-3 py-2.5 text-sm cursor-pointer"
                :class="payForm.method === m.key ? 'border-amber-500 bg-amber-50' : ''">
-          <input type="radio" :value="m.key" v-model="payForm.method" />
-          <span class="font-medium">{{ m.label }}</span>
+          <input type="radio" :value="m.key" v-model="payForm.method" /><span class="font-medium">{{ m.label }}</span>
         </label>
       </div>
-
       <div v-if="payForm.method === 'usdt'" class="bg-gray-50 rounded-xl p-3 text-xs mb-3">
         <p class="font-semibold mb-1">Send USDT (TRC20) to:</p>
-        <p class="font-mono break-all">{{ settings.usdt_address || 'Address not configured — contact support' }}</p>
+        <p class="font-mono break-all">{{ settings.usdt_address || 'Address not configured' }}</p>
         <p class="text-gray-500 mt-1">Then paste the transaction ID below.</p>
       </div>
-
       <div v-if="payForm.method === 'paypal'" class="bg-gray-50 rounded-xl p-3 text-xs mb-3">
         <p class="font-semibold mb-1">Pay via PayPal:</p>
         <a v-if="settings.paypal_link" :href="settings.paypal_link" target="_blank" class="text-blue-600 underline">{{ settings.paypal_link }}</a>
-        <p v-else class="text-gray-500">PayPal link not configured — contact support.</p>
+        <p v-else class="text-gray-500">Not configured.</p>
         <p class="text-gray-500 mt-1">After paying, paste your transaction ID below.</p>
       </div>
-
       <div class="space-y-2">
         <input v-model="payForm.reference" :placeholder="payForm.method === 'uid' ? 'Exchange UID' : 'Transaction ID / TXID'"
                class="w-full border rounded-xl px-3 py-2 text-sm" />
-        <div v-if="payForm.method === 'usdt' || payForm.method === 'uid'">
-          <label for="proofFile" class="inline-block cursor-pointer px-3 py-2 rounded-xl border text-xs">Upload payment proof</label>
+        <div v-if="payForm.method !== 'paypal'">
+          <label for="proofFile" class="inline-block cursor-pointer px-3 py-2 rounded-xl border text-xs">Upload proof</label>
           <input id="proofFile" type="file" accept="image/*" class="hidden" style="display:none" @change="onProofFile" />
           <p v-if="payForm.file" class="text-xs text-green-600 mt-1">{{ payForm.file.name }}</p>
         </div>
-        <button @click="submitPayment" :disabled="submitting"
-                class="btn w-full py-2.5 bg-green-600 text-white text-sm disabled:opacity-50">
-          {{ submitting ? 'Submitting…' : 'Submit payment' }}
-        </button>
+        <button @click="submitPayment" :disabled="submitting" class="btn w-full py-2.5 bg-green-600 text-white text-sm disabled:opacity-50">
+          {{ submitting ? 'Submitting…' : 'Submit payment' }}</button>
       </div>
     </div>
   </div>
@@ -609,13 +662,54 @@
       <div class="space-y-2">
         <input v-model="shipForm.tracking_number" placeholder="Tracking number" class="w-full border rounded-xl px-3 py-2 text-sm font-mono" />
         <select v-model="shipForm.tracking_type" class="w-full border rounded-xl px-3 py-2 text-sm">
-          <option value="international">International</option>
-          <option value="domestic">Domestic</option>
-        </select>
+          <option value="international">International</option><option value="domestic">Domestic</option></select>
         <input v-model="shipForm.carrier" placeholder="Carrier (optional)" class="w-full border rounded-xl px-3 py-2 text-sm" />
         <div class="flex gap-2 pt-1">
           <button @click="shipModal = false" class="btn flex-1 py-2 bg-gray-100 text-gray-700 text-sm">Cancel</button>
           <button @click="confirmShip" :disabled="submitting" class="btn flex-1 py-2 bg-gray-900 text-white text-sm">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 编辑订单弹窗 ============ -->
+  <div v-if="editModal" class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-bold">Edit order</h3>
+        <button @click="editModal = false" class="text-gray-400 text-xl">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Product link *</label>
+          <input v-model="editForm.url" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block text-xs text-gray-500 mb-1">Quantity</label>
+            <input v-model.number="editForm.quantity" type="number" min="1" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs text-gray-500 mb-1">Variant</label>
+            <input v-model="editForm.variant" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs text-gray-500 mb-1">Notes</label>
+          <textarea v-model="editForm.note" rows="2" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea></div>
+
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Screenshots</label>
+          <div class="flex flex-wrap gap-2 mb-2">
+            <div v-for="(img, i) in editForm.existingImages" :key="i" class="relative">
+              <img :src="img" class="w-16 h-16 object-cover rounded-lg border" />
+              <button @click="editForm.existingImages.splice(i, 1)"
+                      class="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-5 h-5 text-xs leading-5">✕</button>
+            </div>
+          </div>
+          <label for="editFiles" class="inline-block cursor-pointer px-3 py-2 rounded-xl border text-xs">Add images</label>
+          <input id="editFiles" type="file" multiple accept="image/*" class="hidden" style="display:none" @change="onEditFiles" />
+          <p v-if="editForm.files.length" class="text-xs text-green-600 mt-1">{{ editForm.files.length }} new file(s)</p>
+        </div>
+
+        <div class="flex gap-2">
+          <button @click="editModal = false" class="btn flex-1 py-2 bg-gray-100 text-gray-700 text-sm">Cancel</button>
+          <button @click="saveEditedOrder" :disabled="submitting" class="btn flex-1 py-2 bg-blue-600 text-white text-sm">Save</button>
         </div>
       </div>
     </div>
@@ -633,9 +727,9 @@
 
   function fatal(msg) {
     var el = document.getElementById('app');
-    if (el) el.innerHTML = '<div style="padding:24px;color:#b91c1c;font-size:13px;white-space:pre-wrap">Init failed: ' + String(msg).replace(/</g,'&lt;') + '</div>';
+    if (el) el.innerHTML = '<div style="padding:24px;color:#b91c1c;font-size:13px;white-space:pre-wrap">Init failed: ' + String(msg).replace(/</g, '&lt;') + '</div>';
   }
-  if (typeof Vue === 'undefined') { fatal('Vue not loaded (unpkg.com blocked)'); return; }
+  if (typeof Vue === 'undefined') { fatal('Vue not loaded'); return; }
   if (!window.supabase || typeof window.supabase.createClient !== 'function') { fatal('Supabase SDK not loaded'); return; }
 
   const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
@@ -644,9 +738,8 @@
   const SUPABASE_KEY = 'sb_publishable_2sTUcfz4DhsC7fAAdSsLvg_0O-UMoUu';
 
   let sb;
-  try {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  } catch (e) { fatal('Supabase init failed: ' + e.message); return; }
+  try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+  catch (e) { fatal('Supabase init failed: ' + e.message); return; }
 
   createApp({
     setup() {
@@ -658,18 +751,17 @@
       }
       const onHash = () => {
         route.value = parseHash();
+        mobileMenu.value = false;
         window.scrollTo(0, 0);
-        if (route.value.path.startsWith('/orders/') && route.value.path !== '/orders') {
-          loadOrder(route.value.path.split('/')[2]);
-        }
-        if (route.value.path.startsWith('/admin/orders/')) {
-          loadOrder(route.value.path.split('/')[3]);
-        }
-        if (route.value.path === '/admin/payments') loadPendingPayments();
-        if (route.value.path === '/admin/settings') loadSettings();
-        if (route.value.path === '/orders') loadOrders();
-        if (route.value.path === '/addresses') loadAddresses();
-        if (route.value.path === '/admin/orders') loadAdminOrders();
+        const p = route.value.path;
+        if (p.startsWith('/orders/') && p !== '/orders') loadOrder(p.split('/')[2]);
+        if (p.startsWith('/admin/orders/')) loadOrder(p.split('/')[3]);
+        if (p === '/admin/payments') loadPendingPayments();
+        if (p === '/admin/settings') loadSettings();
+        if (p === '/orders') loadOrders();
+        if (p === '/addresses') loadAddresses();
+        if (p === '/admin/orders') loadAdminOrders();
+        if (p === '/settings') loadProfile();
       };
 
       // ---------- state ----------
@@ -681,6 +773,7 @@
       const loading = ref(false);
       const loadingOrder = ref(false);
       const preview = ref(null);
+      const mobileMenu = ref(false);
 
       const orders = ref([]);
       const adminOrdersAll = ref([]);
@@ -696,7 +789,6 @@
       });
       const settingsForm = ref({});
 
-      // 首页快捷客服按钮链接（支持任意聊天工具链接或裸域名/账号）
       const supportHref = computed(() => {
         const s = settings.value || {};
         const raw = String(s.support_url || '').trim();
@@ -710,38 +802,35 @@
         return h ? 'https://t.me/' + h : '';
       });
 
-      // ---------- auth ----------
-      const authTab = ref('signin');
-      const authLoading = ref(false);
-      const auth = ref({ email: '', password: '', msg: '', error: false });
-
       const showBanner = (text, type = 'error') => {
         banner.value = { text, type };
         clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => { banner.value = null; }, 3500);
       };
 
+      // ---------- auth ----------
+      const authTab = ref('signin');
+      const authLoading = ref(false);
+      const auth = ref({ email: '', password: '', msg: '', error: false });
+      const profileEmail = ref('');
+      const profileForm = ref({ display_name: '', password: '' });
+
+      const toggleMobileMenu = () => { mobileMenu.value = !mobileMenu.value; };
+      const onDocClick = () => { if (mobileMenu.value) mobileMenu.value = false; };
+
       const signOut = async () => {
         await sb.auth.signOut();
-        session.value = null;
-        isAdmin.value = false;
+        session.value = null; isAdmin.value = false;
         location.hash = '#/home';
       };
 
       const submitAuth = async () => {
         const email = (auth.value.email || '').trim();
         const password = auth.value.password || '';
-        auth.value.msg = '';
-        auth.value.error = false;
-        if (!email || !password) {
-          auth.value.msg = 'Email and password are required.';
-          auth.value.error = true;
-          return;
-        }
+        auth.value.msg = ''; auth.value.error = false;
+        if (!email || !password) { auth.value.msg = 'Email and password are required.'; auth.value.error = true; return; }
         if (authTab.value === 'signup' && password.length < 6) {
-          auth.value.msg = 'Password must be at least 6 characters.';
-          auth.value.error = true;
-          return;
+          auth.value.msg = 'Password must be at least 6 characters.'; auth.value.error = true; return;
         }
         authLoading.value = true;
         try {
@@ -750,34 +839,27 @@
             if (error) throw error;
             if (data.session) {
               auth.value.msg = 'Account created. You are signed in.';
-              await afterLogin();
-              location.hash = '#/orders';
+              await afterLogin(); location.hash = '#/orders';
             } else {
-              auth.value.msg = 'Account created. Please check your email to confirm your address, then sign in.';
+              auth.value.msg = 'Account created. Please check your email to confirm, then sign in.';
               auth.value.password = '';
             }
           } else {
             const { error } = await sb.auth.signInWithPassword({ email, password });
             if (error) throw error;
-            await afterLogin();
-            location.hash = '#/orders';
+            await afterLogin(); location.hash = '#/orders';
           }
         } catch (e) {
-          auth.value.msg = e.message || String(e);
-          auth.value.error = true;
-        } finally {
-          authLoading.value = false;
-        }
+          auth.value.msg = e.message || String(e); auth.value.error = true;
+        } finally { authLoading.value = false; }
       };
 
       const afterLogin = async () => {
         const { data } = await sb.auth.getSession();
         session.value = data.session;
         if (session.value) {
-          await ensureProfile();
-          await checkAdmin();
-          await loadSettings();
-          await loadOrders();
+          await ensureProfile(); await checkAdmin(); await loadSettings();
+          await loadOrders(); await loadAddresses();
         }
       };
 
@@ -787,16 +869,13 @@
           const { data } = await sb.from('shop_profiles').select('*').eq('id', u.id).maybeSingle();
           if (!data) {
             await sb.from('shop_profiles').insert({
-              id: u.id,
-              email: u.email,
-              display_name: (u.email || '').split('@')[0]
+              id: u.id, email: u.email, display_name: (u.email || '').split('@')[0]
             });
           }
+          profileEmail.value = u.email;
           const tg = window.Telegram && window.Telegram.WebApp;
           if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            await sb.from('shop_profiles')
-              .update({ telegram_id: String(tg.initDataUnsafe.user.id) })
-              .eq('id', u.id);
+            await sb.from('shop_profiles').update({ telegram_id: String(tg.initDataUnsafe.user.id) }).eq('id', u.id);
           }
         } catch (e) { console.warn('profile', e); }
       };
@@ -808,6 +887,28 @@
         } catch (e) { isAdmin.value = false; }
       };
 
+      const loadProfile = async () => {
+        if (!session.value) return;
+        const { data } = await sb.from('shop_profiles').select('*').eq('id', session.value.user.id).maybeSingle();
+        profileForm.value.display_name = (data && data.display_name) || '';
+        profileForm.value.password = '';
+      };
+
+      const saveProfile = async () => {
+        submitting.value = true;
+        try {
+          await sb.from('shop_profiles').update({ display_name: profileForm.value.display_name.trim() })
+            .eq('id', session.value.user.id);
+          if (profileForm.value.password) {
+            const { error } = await sb.auth.updateUser({ password: profileForm.value.password });
+            if (error) throw error;
+          }
+          showBanner('Saved', 'success');
+          profileForm.value.password = '';
+        } catch (e) { showBanner('Save failed: ' + (e.message || '')); }
+        finally { submitting.value = false; }
+      };
+
       // ---------- helpers ----------
       const money = (n) => Number(n || 0).toFixed(2);
       const fmtDate = (s) => {
@@ -815,19 +916,24 @@
         const d = new Date(s);
         return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       };
+      const shortUrl = (u) => {
+        if (!u) return '(empty)';
+        try { const x = new URL(u); return x.hostname + (x.pathname.length > 18 ? x.pathname.slice(0, 18) + '…' : x.pathname); }
+        catch (e) { return u.length > 34 ? u.slice(0, 34) + '…' : u; }
+      };
 
       const statusMeta = (s) => {
         const map = {
-          NEW:             { label: 'Submitted',        cls: 'bg-gray-100 text-gray-700' },
-          QUOTED:          { label: 'Quoted',           cls: 'bg-blue-100 text-blue-700' },
-          AWAITING_DEPOSIT:{ label: 'Awaiting deposit', cls: 'bg-amber-100 text-amber-700' },
-          PURCHASING:      { label: 'Purchasing',       cls: 'bg-purple-100 text-purple-700' },
-          PURCHASED:       { label: 'Purchased',        cls: 'bg-indigo-100 text-indigo-700' },
-          AWAITING_FINAL:  { label: 'Awaiting shipping payment', cls: 'bg-amber-100 text-amber-700' },
-          FINAL_PAID:      { label: 'Ready to ship',    cls: 'bg-teal-100 text-teal-700' },
-          SHIPPED:         { label: 'Shipped',          cls: 'bg-green-100 text-green-700' },
-          COMPLETED:       { label: 'Completed',        cls: 'bg-gray-100 text-gray-600' },
-          CANCELLED:       { label: 'Cancelled',        cls: 'bg-red-100 text-red-600' }
+          NEW: { label: 'Submitted', cls: 'bg-gray-100 text-gray-700' },
+          QUOTED: { label: 'Quoted', cls: 'bg-blue-100 text-blue-700' },
+          AWAITING_DEPOSIT: { label: 'Awaiting deposit', cls: 'bg-amber-100 text-amber-700' },
+          PURCHASING: { label: 'Purchasing', cls: 'bg-purple-100 text-purple-700' },
+          PURCHASED: { label: 'Purchased', cls: 'bg-indigo-100 text-indigo-700' },
+          AWAITING_FINAL: { label: 'Awaiting shipping payment', cls: 'bg-amber-100 text-amber-700' },
+          FINAL_PAID: { label: 'Ready to ship', cls: 'bg-teal-100 text-teal-700' },
+          SHIPPED: { label: 'Shipped', cls: 'bg-green-100 text-green-700' },
+          COMPLETED: { label: 'Completed', cls: 'bg-gray-100 text-gray-600' },
+          CANCELLED: { label: 'Cancelled', cls: 'bg-red-100 text-red-600' }
         };
         return map[s] || { label: s, cls: 'bg-gray-100 text-gray-600' };
       };
@@ -850,11 +956,11 @@
         if (!session.value) return;
         loading.value = true;
         try {
-          const { data, error } = await sb.from('shop_orders')
-            .select('*').eq('user_id', session.value.user.id)
-            .order('created_at', { ascending: false });
+          const { data, error } = await sb.from('shop_orders').select('*')
+            .eq('user_id', session.value.user.id).order('created_at', { ascending: false });
           if (error) throw error;
           orders.value = data || [];
+          selectedIds.value = selectedIds.value.filter(id => (data || []).some(o => o.id === id));
         } catch (e) { showBanner('Failed to load orders: ' + (e.message || '')); }
         finally { loading.value = false; }
       };
@@ -862,22 +968,16 @@
       const loadAdminOrders = async () => {
         loading.value = true;
         try {
-          const { data, error } = await sb.from('shop_orders')
-            .select('*')
-            .order('created_at', { ascending: false });
+          const { data, error } = await sb.from('shop_orders').select('*').order('created_at', { ascending: false });
           if (error) throw error;
-
           const list = data || [];
           const ids = Array.from(new Set(list.map(o => o.user_id).filter(Boolean)));
           const emailMap = {};
           if (ids.length) {
-            const { data: profiles } = await sb.from('shop_profiles')
-              .select('id, email').in('id', ids);
+            const { data: profiles } = await sb.from('shop_profiles').select('id, email').in('id', ids);
             (profiles || []).forEach(p => { emailMap[p.id] = p.email; });
           }
-          adminOrdersAll.value = list.map(o => Object.assign({}, o, {
-            profile_email: emailMap[o.user_id] || o.user_id
-          }));
+          adminOrdersAll.value = list.map(o => Object.assign({}, o, { profile_email: emailMap[o.user_id] || o.user_id }));
         } catch (e) { showBanner('Failed to load: ' + (e.message || '')); }
         finally { loading.value = false; }
       };
@@ -885,58 +985,120 @@
       const loadOrder = async (id) => {
         loadingOrder.value = true;
         try {
-          const { data, error } = await sb.from('shop_orders')
-            .select('*')
-            .eq('id', id).maybeSingle();
+          const { data, error } = await sb.from('shop_orders').select('*').eq('id', id).maybeSingle();
           if (error) throw error;
 
-          let profileEmail = null;
-          let address = null;
+          let profileEmail = null; let address = null;
           if (data) {
-            const { data: prof } = await sb.from('shop_profiles')
-              .select('id, email').eq('id', data.user_id).maybeSingle();
+            const { data: prof } = await sb.from('shop_profiles').select('id, email').eq('id', data.user_id).maybeSingle();
             profileEmail = prof ? prof.email : null;
-
             if (data.address_id) {
-              const { data: addrRow } = await sb.from('shop_addresses')
-                .select('*').eq('id', data.address_id).maybeSingle();
+              const { data: addrRow } = await sb.from('shop_addresses').select('*').eq('id', data.address_id).maybeSingle();
               address = addrRow || null;
             }
           }
-
-          currentOrder.value = data ? Object.assign({}, data, {
-            profile_email: profileEmail || data.user_id,
-            address
-          }) : null;
-
+          currentOrder.value = data ? Object.assign({}, data, { profile_email: profileEmail || data.user_id, address }) : null;
           quoteForm.value = {
-            item_price: Number(data.item_price || 0),
-            domestic_shipping: Number(data.domestic_shipping || 0),
-            service_fee: Number(data.service_fee || 0),
-            insurance: Number(data.insurance || 0),
+            item_price: Number(data.item_price || 0), domestic_shipping: Number(data.domestic_shipping || 0),
+            service_fee: Number(data.service_fee || 0), insurance: Number(data.insurance || 0),
             intl_shipping: Number(data.intl_shipping || 0)
           };
-          const { data: msgs } = await sb.from('shop_order_messages')
-            .select('*').eq('order_id', id).order('created_at', { ascending: true });
+          const { data: msgs } = await sb.from('shop_order_messages').select('*')
+            .eq('order_id', id).order('created_at', { ascending: true });
           messages.value = msgs || [];
-        } catch (e) {
-          currentOrder.value = null;
-          showBanner('Failed to load order: ' + (e.message || ''));
-        } finally { loadingOrder.value = false; }
+        } catch (e) { currentOrder.value = null; showBanner('Failed to load order: ' + (e.message || '')); }
+        finally { loadingOrder.value = false; }
       };
 
-      const orderForm = ref({ url: '', title: '', quantity: 1, variant: '', note: '', files: [], address_id: null });
+      // ---------- 选择 / 批量删除 ----------
+      const selectedIds = ref([]);
+      const isSelectable = (o) => o.status === 'NEW' || o.status === 'CANCELLED';
+      const selectableOrders = computed(() => orders.value.filter(isSelectable));
+      const allSelected = computed(() =>
+        selectableOrders.value.length > 0 && selectableOrders.value.every(o => selectedIds.value.includes(o.id)));
 
+      const toggleSelectAll = (e) => {
+        if (e.target.checked) {
+          selectedIds.value = selectableOrders.value.map(o => o.id);
+        } else {
+          selectedIds.value = [];
+        }
+      };
+
+      const deleteSelected = async () => {
+        if (!selectedIds.value.length) return;
+        if (!confirm('Delete ' + selectedIds.value.length + ' selected order(s)? This cannot be undone.')) return;
+        submitting.value = true;
+        try {
+          const { error } = await sb.from('shop_orders').delete().in('id', selectedIds.value);
+          if (error) throw error;
+          orders.value = orders.value.filter(o => !selectedIds.value.includes(o.id));
+          selectedIds.value = [];
+          showBanner('Deleted', 'success');
+        } catch (e) { showBanner('Delete failed: ' + (e.message || '')); }
+        finally { submitting.value = false; }
+      };
+
+      // ---------- 单条编辑 ----------
+      const editModal = ref(false);
+      const editForm = ref({ url: '', quantity: 1, variant: '', note: '', files: [], existingImages: [] });
+      const editingOrder = ref(null);
+
+      const openEdit = (o) => {
+        if (o.status !== 'NEW') { showBanner('Only orders awaiting quote can be edited'); return; }
+        editingOrder.value = o;
+        editForm.value = {
+          url: o.product_url || '', quantity: Number(o.quantity || 1),
+          variant: o.variant || '', note: o.note || '',
+          files: [], existingImages: (o.product_images || []).slice()
+        };
+        editModal.value = true;
+      };
+
+      const onEditFiles = (e) => {
+        editForm.value.files = Array.from(e.target.files || []).slice(0, 3);
+      };
+
+      const saveEditedOrder = async () => {
+        if (!editForm.value.url.trim()) { showBanner('Product link is required'); return; }
+        submitting.value = true;
+        try {
+          const newUrls = [];
+          for (const f of editForm.value.files) {
+            const path = 'products/' + session.value.user.id + '/' + Date.now() + '_' + Math.random().toString(36).slice(2) + '.jpg';
+            const up = await sb.storage.from('shop-products').upload(path, f, { contentType: f.type || 'image/jpeg' });
+            if (up.error) throw up.error;
+            newUrls.push(sb.storage.from('shop-products').getPublicUrl(path).data.publicUrl);
+          }
+          const images = editForm.value.existingImages.concat(newUrls);
+          const patch = {
+            product_url: editForm.value.url.trim(),
+            quantity: Number(editForm.value.quantity || 1),
+            variant: editForm.value.variant.trim(),
+            note: editForm.value.note.trim(),
+            product_images: images
+          };
+          const { error } = await sb.from('shop_orders').update(patch).eq('id', editingOrder.value.id);
+          if (error) throw error;
+          Object.assign(editingOrder.value, patch);
+          if (currentOrder.value && currentOrder.value.id === editingOrder.value.id) Object.assign(currentOrder.value, patch);
+          editModal.value = false;
+          showBanner('Order updated', 'success');
+        } catch (e) { showBanner('Update failed: ' + (e.message || '')); }
+        finally { submitting.value = false; }
+      };
+
+      // ---------- 单条下单 ----------
+      const orderForm = ref({ url: '', title: '', quantity: 1, variant: '', note: '', files: [], address_id: null });
       const onProductFiles = (e) => {
         const files = Array.from(e.target.files || []);
         if (files.length > 3) { showBanner('Max 3 images'); e.target.value = ''; return; }
         orderForm.value.files = files;
       };
-
-      const uploadProductImages = async () => {
+      const uploadFiles = async (files, prefix) => {
         const urls = [];
-        for (const f of orderForm.value.files) {
-          const path = 'products/' + session.value.user.id + '/' + Date.now() + '_' + Math.random().toString(36).slice(2) + '.jpg';
+        for (const f of files) {
+          const path = prefix + '/' + session.value.user.id + '/' + Date.now() + '_' + Math.random().toString(36).slice(2) + '.jpg';
           const up = await sb.storage.from('shop-products').upload(path, f, { contentType: f.type || 'image/jpeg' });
           if (up.error) throw up.error;
           urls.push(sb.storage.from('shop-products').getPublicUrl(path).data.publicUrl);
@@ -949,7 +1111,7 @@
         if (!orderForm.value.url.trim()) { showBanner('Product link is required'); return; }
         submitting.value = true;
         try {
-          const imgs = await uploadProductImages();
+          const imgs = await uploadFiles(orderForm.value.files, 'products');
           const { data, error } = await sb.from('shop_orders').insert({
             user_id: session.value.user.id,
             product_url: orderForm.value.url.trim(),
@@ -959,24 +1121,225 @@
             note: orderForm.value.note.trim(),
             product_images: imgs,
             address_id: orderForm.value.address_id || null,
-            status: 'NEW',
-            payment_status: 'UNPAID'
+            status: 'NEW', payment_status: 'UNPAID'
           }).select().single();
           if (error) throw error;
           orderForm.value = { url: '', title: '', quantity: 1, variant: '', note: '', files: [], address_id: null };
           showBanner('Order submitted', 'success');
           location.hash = '#/orders/' + data.id;
-        } catch (e) {
-          showBanner('Submit failed: ' + (e.message || ''));
-        } finally { submitting.value = false; }
+        } catch (e) { showBanner('Submit failed: ' + (e.message || '')); }
+        finally { submitting.value = false; }
+      };
+
+      // ---------- 批量下单（卡片） ----------
+      const orderMode = ref('single');
+      const batchItems = ref([{ key: Date.now(), url: '', quantity: 1, variant: '', note: '', collapsed: false }]);
+
+      const addBatchItem = () => {
+        batchItems.value.forEach(it => { it.collapsed = true; });
+        batchItems.value.push({ key: Date.now() + Math.random(), url: '', quantity: 1, variant: '', note: '', collapsed: false });
+      };
+
+      const removeBatchItem = (idx) => { batchItems.value.splice(idx, 1); };
+
+      const submitBatch = async () => {
+        const valid = batchItems.value.filter(i => i.url && i.url.trim());
+        if (!valid.length) { showBanner('Please add at least one item with a product link'); return; }
+        submitting.value = true;
+        try {
+          let n = 0;
+          for (const it of valid) {
+            const { error } = await sb.from('shop_orders').insert({
+              user_id: session.value.user.id,
+              product_url: it.url.trim(),
+              product_title: '',
+              quantity: Number(it.quantity || 1),
+              variant: (it.variant || '').trim(),
+              note: (it.note || '').trim(),
+              product_images: [],
+              status: 'NEW', payment_status: 'UNPAID'
+            });
+            if (error) throw error;
+            n++;
+          }
+          batchItems.value = [{ key: Date.now(), url: '', quantity: 1, variant: '', note: '', collapsed: false }];
+          orderMode.value = 'single';
+          showBanner(n + ' order(s) submitted', 'success');
+          location.hash = '#/orders';
+        } catch (e) { showBanner('Submit failed: ' + (e.message || '')); }
+        finally { submitting.value = false; }
+      };
+
+      // ---------- Excel / CSV 批量 ----------
+      const bulkFileName = ref('');
+      const bulkRows = ref([]);
+      const bulkNotice = ref('');
+      const bulkValidCount = computed(() => bulkRows.value.filter(r => !r.error).length);
+
+      const downloadTemplate = async () => {
+        if (typeof ExcelJS === 'undefined') { showBanner('Excel library not loaded (CDN blocked)'); return; }
+        try {
+          const wb = new ExcelJS.Workbook();
+          const ws = wb.addWorksheet('Order_Form');
+          ws.columns = [{ width: 45 }, { width: 15 }, { width: 30 }, { width: 35 }];
+          ws.addRow(['Product Link (URL) *', 'Quantity *', 'Size / Color / Variant *', 'Notes for Buyer (Optional)']);
+          ws.getRow(1).font = { bold: true };
+          ws.addRow(['https://taobao.com', 2, 'Black, Size L', 'Please check logo stitching']);
+          ws.addRow(['https://tb.cn (Xianyu)', 1, 'Original Box Included', 'Ask seller if still in stock before buying']);
+
+          const ins = wb.addWorksheet('Instructions');
+          ins.columns = [{ width: 30 }, { width: 90 }];
+          ins.addRow(['Field / Rule', 'Description']).font = { bold: true };
+          ins.addRow(['Product Link (URL) *', 'Paste the full product URL from Taobao, Xianyu, Pinduoduo (PDD), Weidian, JD, or RedNote. (Required)']);
+          ins.addRow(['Quantity *', 'Enter a whole number only (e.g., 1, 2, 5). Do not include text like "pcs". (Required)']);
+          ins.addRow(['Size / Color / Variant *', 'Specify exact size, color, or style name. If the item has only one option, write "Standard". (Required)']);
+          ins.addRow(['Notes for Buyer', 'Add special requests (e.g., remove shoebox, check flaws, ask seller for discount). (Optional)']);
+          ins.addRow(['Important Tip', 'Please delete or overwrite the 2 sample rows in the "Order_Form" tab before uploading your file!']);
+
+          const buf = await wb.xlsx.writeBuffer();
+          const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'PrimeBuy_Bulk_Order_Template.xlsx';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        } catch (e) { showBanner('Template download failed: ' + (e.message || '')); }
+      };
+
+      const cellText = (v) => {
+        if (v == null) return '';
+        if (typeof v === 'object') {
+          if (v.text != null) return String(v.text);
+          if (v.richText) return v.richText.map(x => x.text).join('');
+          if (v.result != null) return String(v.result);
+          if (v.hyperlink) return String(v.hyperlink);
+          return '';
+        }
+        return String(v);
+      };
+
+      const isSampleRow = (url, qty) => {
+        const u = (url || '').toLowerCase();
+        return u.indexOf('id=123456') !== -1 || /h\.5[a-z0-9]+/i.test(u) ||
+               u === 'https://taobao.com' || u.indexOf('https://tb.cn') === 0;
+      };
+
+      const validateRow = (r) => {
+        r.error = '';
+        const u = (r.url || '').trim();
+        if (!u) r.error = 'Missing product link';
+        else if (!/^https?:\/\//i.test(u) && u.indexOf('.') === -1) r.error = 'Invalid link';
+        if (!r.error) {
+          const q = Number(r.quantity);
+          if (!Number.isInteger(q) || q < 1) r.error = 'Quantity must be a positive whole number';
+        }
+      };
+
+      const parseCsv = (text) => {
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        return lines.map(line => {
+          const cells = [];
+          let cur = '', inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (inQ) {
+              if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+              else if (ch === '"') { inQ = false; }
+              else cur += ch;
+            } else {
+              if (ch === '"') inQ = true;
+              else if (ch === ',') { cells.push(cur); cur = ''; }
+              else cur += ch;
+            }
+          }
+          cells.push(cur);
+          return cells;
+        });
+      };
+
+      const onBulkFile = async (e) => {
+        const file = (e.target.files || [])[0];
+        if (!file) return;
+        bulkFileName.value = file.name;
+        bulkNotice.value = '';
+        try {
+          let rows = [];
+          if (file.name.toLowerCase().endsWith('.csv')) {
+            const text = await file.text();
+            rows = parseCsv(text);
+          } else {
+            if (typeof ExcelJS === 'undefined') { showBanner('Excel library not loaded (CDN blocked)'); return; }
+            const buf = await file.arrayBuffer();
+            const wb = new ExcelJS.Workbook();
+            await wb.xlsx.load(buf);
+            const ws = wb.getWorksheet('Order_Form') || wb.worksheets[0];
+            if (!ws) { showBanner('No worksheet found'); return; }
+            ws.eachRow({ includeEmpty: false }, (row) => {
+              const cells = [];
+              for (let c = 1; c <= 4; c++) cells.push(cellText(row.getCell(c).value));
+              rows.push(cells);
+            });
+          }
+
+          if (!rows.length) { showBanner('File is empty'); return; }
+
+          const out = [];
+          let skippedSamples = 0;
+          for (let i = 0; i < rows.length; i++) {
+            const cells = rows[i].map(x => (x == null ? '' : String(x).trim()));
+            const url = cells[0] || '', qty = cells[1] || '', variant = cells[2] || '', note = cells[3] || '';
+            if (!url && !qty && !variant && !note) continue;
+            if (i === 0 && /product\s*link/i.test(url)) continue;    // header row
+            if (isSampleRow(url, qty)) { skippedSamples++; continue; }
+            const row = { url, quantity: qty, variant, note, error: '' };
+            validateRow(row);
+            out.push(row);
+          }
+          bulkRows.value = out;
+          if (skippedSamples) bulkNotice.value = 'Skipped ' + skippedSamples + ' sample row(s) from the template.';
+          if (!out.length) showBanner('No valid rows found');
+        } catch (err) {
+          console.error(err);
+          showBanner('Failed to read file: ' + (err.message || ''));
+        } finally {
+          e.target.value = '';
+        }
+      };
+
+      const removeBulkRow = (i) => { bulkRows.value.splice(i, 1); };
+
+      const submitBulk = async () => {
+        const valid = bulkRows.value.filter(r => !r.error);
+        if (!valid.length) { showBanner('No valid rows to submit'); return; }
+        submitting.value = true;
+        try {
+          let n = 0;
+          for (const r of valid) {
+            const { error } = await sb.from('shop_orders').insert({
+              user_id: session.value.user.id,
+              product_url: r.url.trim(),
+              product_title: '',
+              quantity: parseInt(r.quantity, 10),
+              variant: (r.variant || '').trim(),
+              note: (r.note || '').trim(),
+              product_images: [],
+              status: 'NEW', payment_status: 'UNPAID'
+            });
+            if (error) throw error;
+            n++;
+          }
+          bulkRows.value = []; bulkFileName.value = ''; bulkNotice.value = '';
+          showBanner(n + ' order(s) submitted', 'success');
+          location.hash = '#/orders';
+        } catch (e) { showBanner('Submit failed: ' + (e.message || '')); }
+        finally { submitting.value = false; }
       };
 
       // ---------- customer actions ----------
       const acceptQuote = async () => {
         submitting.value = true;
         try {
-          const { error } = await sb.from('shop_orders')
-            .update({ status: 'AWAITING_DEPOSIT' }).eq('id', currentOrder.value.id);
+          const { error } = await sb.from('shop_orders').update({ status: 'AWAITING_DEPOSIT' }).eq('id', currentOrder.value.id);
           if (error) throw error;
           currentOrder.value.status = 'AWAITING_DEPOSIT';
           showBanner('Quote accepted — please pay the deposit', 'success');
@@ -1017,13 +1380,8 @@
         { key: 'usdt', label: 'USDT (TRC20)' },
         { key: 'uid', label: 'Exchange UID transfer' }
       ];
-
-      const canPayDeposit = computed(() => currentOrder.value
-        && currentOrder.value.status === 'AWAITING_DEPOSIT'
-        && currentOrder.value.payment_status !== 'DEPOSIT_PENDING');
-      const canPayFinal = computed(() => currentOrder.value
-        && currentOrder.value.status === 'AWAITING_FINAL'
-        && currentOrder.value.payment_status !== 'FINAL_PENDING');
+      const canPayDeposit = computed(() => currentOrder.value && currentOrder.value.status === 'AWAITING_DEPOSIT' && currentOrder.value.payment_status !== 'DEPOSIT_PENDING');
+      const canPayFinal = computed(() => currentOrder.value && currentOrder.value.status === 'AWAITING_FINAL' && currentOrder.value.payment_status !== 'FINAL_PENDING');
 
       const openPay = (stage) => {
         payStage.value = stage;
@@ -1031,11 +1389,7 @@
         payForm.value = { method: 'usdt', reference: '', file: null };
         payModal.value = true;
       };
-
-      const onProofFile = (e) => {
-        const f = (e.target.files || [])[0];
-        if (f) payForm.value.file = f;
-      };
+      const onProofFile = (e) => { const f = (e.target.files || [])[0]; if (f) payForm.value.file = f; };
 
       const submitPayment = async () => {
         if (!payForm.value.reference.trim()) { showBanner('Please enter the transaction ID / UID'); return; }
@@ -1049,22 +1403,14 @@
             proofUrl = sb.storage.from('shop-payments').getPublicUrl(path).data.publicUrl;
           }
           const { error: pe } = await sb.from('shop_payments').insert({
-            order_id: currentOrder.value.id,
-            user_id: session.value.user.id,
-            stage: payStage.value,
-            method: payForm.value.method,
-            amount: payAmount.value,
-            reference: payForm.value.reference.trim(),
-            proof_url: proofUrl,
-            status: 'pending'
+            order_id: currentOrder.value.id, user_id: session.value.user.id,
+            stage: payStage.value, method: payForm.value.method, amount: payAmount.value,
+            reference: payForm.value.reference.trim(), proof_url: proofUrl, status: 'pending'
           });
           if (pe) throw pe;
-
           const newPayStatus = payStage.value === 'deposit' ? 'DEPOSIT_PENDING' : 'FINAL_PENDING';
-          const { error: oe } = await sb.from('shop_orders')
-            .update({ payment_status: newPayStatus }).eq('id', currentOrder.value.id);
+          const { error: oe } = await sb.from('shop_orders').update({ payment_status: newPayStatus }).eq('id', currentOrder.value.id);
           if (oe) throw oe;
-
           currentOrder.value.payment_status = newPayStatus;
           payModal.value = false;
           showBanner('Payment submitted — awaiting verification', 'success');
@@ -1079,14 +1425,12 @@
         submitting.value = true;
         try {
           const { error } = await sb.from('shop_order_messages').insert({
-            order_id: currentOrder.value.id,
-            sender: isAdmin.value ? 'admin' : 'customer',
-            body
+            order_id: currentOrder.value.id, sender: isAdmin.value ? 'admin' : 'customer', body
           });
           if (error) throw error;
           msgDraft.value = '';
-          const { data } = await sb.from('shop_order_messages')
-            .select('*').eq('order_id', currentOrder.value.id).order('created_at', { ascending: true });
+          const { data } = await sb.from('shop_order_messages').select('*')
+            .eq('order_id', currentOrder.value.id).order('created_at', { ascending: true });
           messages.value = data || [];
         } catch (e) { showBanner('Send failed: ' + (e.message || '')); }
         finally { submitting.value = false; }
@@ -1116,11 +1460,7 @@
       const saveIntlShipping = async () => {
         submitting.value = true;
         try {
-          const patch = {
-            intl_shipping: Number(quoteForm.value.intl_shipping || 0),
-            status: 'AWAITING_FINAL',
-            payment_status: 'UNPAID'
-          };
+          const patch = { intl_shipping: Number(quoteForm.value.intl_shipping || 0), status: 'AWAITING_FINAL', payment_status: 'UNPAID' };
           const { error } = await sb.from('shop_orders').update(patch).eq('id', currentOrder.value.id);
           if (error) throw error;
           Object.assign(currentOrder.value, patch);
@@ -1142,11 +1482,7 @@
 
       const shipModal = ref(false);
       const shipForm = ref({ tracking_number: '', tracking_type: 'international', carrier: '' });
-
-      const openShip = () => {
-        shipForm.value = { tracking_number: '', tracking_type: 'international', carrier: '' };
-        shipModal.value = true;
-      };
+      const openShip = () => { shipForm.value = { tracking_number: '', tracking_type: 'international', carrier: '' }; shipModal.value = true; };
 
       const confirmShip = async () => {
         if (!shipForm.value.tracking_number.trim()) { showBanner('Tracking number required'); return; }
@@ -1169,12 +1505,17 @@
 
       const loadPendingPayments = async () => {
         try {
-          const { data, error } = await sb.from('shop_payments')
-            .select('*, shop_orders(order_no)')
-            .eq('status', 'pending')
-            .order('created_at', { ascending: true });
+          const { data, error } = await sb.from('shop_payments').select('*')
+            .eq('status', 'pending').order('created_at', { ascending: true });
           if (error) throw error;
-          pendingPayments.value = data || [];
+          const list = data || [];
+          const orderIds = Array.from(new Set(list.map(p => p.order_id).filter(Boolean)));
+          const orderNoMap = {};
+          if (orderIds.length) {
+            const { data: ords } = await sb.from('shop_orders').select('id, order_no').in('id', orderIds);
+            (ords || []).forEach(o => { orderNoMap[o.id] = o.order_no; });
+          }
+          pendingPayments.value = list.map(p => Object.assign({}, p, { order_no: orderNoMap[p.order_id] || ('#' + p.order_id) }));
         } catch (e) { showBanner('Failed: ' + (e.message || '')); }
       };
 
@@ -1190,19 +1531,13 @@
 
           if (ok) {
             if (p.stage === 'deposit') {
-              await sb.from('shop_orders').update({
-                status: 'PURCHASING', payment_status: 'DEPOSIT_PAID'
-              }).eq('id', p.order_id);
+              await sb.from('shop_orders').update({ status: 'PURCHASING', payment_status: 'DEPOSIT_PAID' }).eq('id', p.order_id);
             } else {
-              await sb.from('shop_orders').update({
-                status: 'FINAL_PAID', payment_status: 'FINAL_PAID'
-              }).eq('id', p.order_id);
+              await sb.from('shop_orders').update({ status: 'FINAL_PAID', payment_status: 'FINAL_PAID' }).eq('id', p.order_id);
             }
           } else {
-            const st = p.stage === 'deposit' ? 'AWAITING_DEPOSIT' : 'AWAITING_FINAL';
             await sb.from('shop_orders').update({ payment_status: 'UNPAID' }).eq('id', p.order_id);
           }
-
           pendingPayments.value = pendingPayments.value.filter(x => x.id !== p.id);
           showBanner(ok ? 'Payment verified' : 'Payment rejected', 'success');
         } catch (e) { showBanner('Failed: ' + (e.message || '')); }
@@ -1216,30 +1551,24 @@
       const loadAddresses = async () => {
         if (!session.value) return;
         try {
-          const { data } = await sb.from('shop_addresses')
-            .select('*').eq('user_id', session.value.user.id)
-            .order('is_default', { ascending: false });
+          const { data } = await sb.from('shop_addresses').select('*')
+            .eq('user_id', session.value.user.id).order('is_default', { ascending: false });
           addresses.value = data || [];
         } catch (e) { /* ignore */ }
       };
 
       const saveAddress = async () => {
         if (!addr.value.receiver.trim() || !addr.value.address1.trim() || !addr.value.country.trim()) {
-          showBanner('Receiver, address line 1 and country are required');
-          return;
+          showBanner('Receiver, address line 1 and country are required'); return;
         }
         submitting.value = true;
         try {
           const { error } = await sb.from('shop_addresses').insert({
             user_id: session.value.user.id,
-            receiver: addr.value.receiver.trim(),
-            phone: addr.value.phone.trim(),
-            country: addr.value.country.trim(),
-            province: addr.value.province.trim(),
-            city: addr.value.city.trim(),
-            address1: addr.value.address1.trim(),
-            address2: addr.value.address2.trim(),
-            zip: addr.value.zip.trim(),
+            receiver: addr.value.receiver.trim(), phone: addr.value.phone.trim(),
+            country: addr.value.country.trim(), province: addr.value.province.trim(),
+            city: addr.value.city.trim(), address1: addr.value.address1.trim(),
+            address2: addr.value.address2.trim(), zip: addr.value.zip.trim(),
             is_default: !!addr.value.is_default
           });
           if (error) throw error;
@@ -1264,10 +1593,7 @@
       const loadSettings = async () => {
         try {
           const { data } = await sb.from('shop_settings').select('*').eq('id', 1).maybeSingle();
-          if (data) {
-            settings.value = data;
-            settingsForm.value = Object.assign({}, data);
-          }
+          if (data) { settings.value = data; settingsForm.value = Object.assign({}, data); }
         } catch (e) { /* ignore */ }
       };
 
@@ -1296,25 +1622,17 @@
       // ---------- admin tabs ----------
       const adminFilter = ref('ALL');
       const adminTabs = [
-        { key: 'ALL', label: 'All' },
-        { key: 'NEW', label: 'Submitted' },
-        { key: 'QUOTED', label: 'Quoted' },
-        { key: 'AWAITING_DEPOSIT', label: 'Awaiting deposit' },
-        { key: 'PURCHASING', label: 'Purchasing' },
-        { key: 'PURCHASED', label: 'Purchased' },
-        { key: 'AWAITING_FINAL', label: 'Awaiting shipping' },
-        { key: 'FINAL_PAID', label: 'Ready to ship' },
-        { key: 'SHIPPED', label: 'Shipped' }
+        { key: 'ALL', label: 'All' }, { key: 'NEW', label: 'Submitted' }, { key: 'QUOTED', label: 'Quoted' },
+        { key: 'AWAITING_DEPOSIT', label: 'Awaiting deposit' }, { key: 'PURCHASING', label: 'Purchasing' },
+        { key: 'PURCHASED', label: 'Purchased' }, { key: 'AWAITING_FINAL', label: 'Awaiting shipping' },
+        { key: 'FINAL_PAID', label: 'Ready to ship' }, { key: 'SHIPPED', label: 'Shipped' }
       ];
-
       const adminOrders = computed(() => {
         const list = adminOrdersAll.value;
         if (adminFilter.value === 'ALL') return list;
         return list.filter(o => o.status === adminFilter.value);
       });
-      const adminCount = (k) => k === 'ALL'
-        ? adminOrdersAll.value.length
-        : adminOrdersAll.value.filter(o => o.status === k).length;
+      const adminCount = (k) => k === 'ALL' ? adminOrdersAll.value.length : adminOrdersAll.value.filter(o => o.status === k).length;
 
       // ---------- lifecycle ----------
       onMounted(async () => {
@@ -1325,14 +1643,12 @@
         const { data } = await sb.auth.getSession();
         session.value = data.session;
         if (session.value) {
-          await ensureProfile();
-          await checkAdmin();
-          await loadOrders();
-          await loadAddresses();
+          await ensureProfile(); await checkAdmin(); await loadOrders(); await loadAddresses();
         }
         onHash();
         window.addEventListener('hashchange', onHash);
-        sb.auth.onAuthStateChange(async (_evt, s) => {
+        document.addEventListener('click', onDocClick);
+        sb.auth.onAuthStateChange(async (_e, s) => {
           session.value = s;
           if (s) { await ensureProfile(); await checkAdmin(); await loadOrders(); await loadAddresses(); }
           else { isAdmin.value = false; }
@@ -1341,24 +1657,30 @@
 
       onUnmounted(() => {
         window.removeEventListener('hashchange', onHash);
+        document.removeEventListener('click', onDocClick);
         clearTimeout(bannerTimer);
       });
 
       return {
-        route, session, isAdmin, banner, submitting, loading, loadingOrder, preview,
+        route, session, isAdmin, banner, submitting, loading, loadingOrder, preview, mobileMenu,
+        toggleMobileMenu,
         orders, adminOrders, adminOrdersAll, adminFilter, adminTabs, adminCount,
         currentOrder, messages, msgDraft, addresses, pendingPayments,
         settings, settingsForm, supportHref,
         authTab, authLoading, auth, submitAuth, signOut,
-        money, fmtDate, statusMeta, depositOf, totalOf, paymentHint,
-        orderForm, onProductFiles, submitOrder,
+        profileEmail, profileForm, saveProfile,
+        money, fmtDate, shortUrl, statusMeta, depositOf, totalOf, paymentHint,
+        orderMode, orderForm, onProductFiles, submitOrder,
+        batchItems, addBatchItem, removeBatchItem, submitBatch,
+        bulkFileName, bulkRows, bulkNotice, bulkValidCount,
+        downloadTemplate, onBulkFile, validateRow, removeBulkRow, submitBulk,
+        selectedIds, isSelectable, allSelected, toggleSelectAll, deleteSelected,
+        editModal, editForm, openEdit, onEditFiles, saveEditedOrder,
         acceptQuote, confirmReceived, cancelOrder,
         payModal, payStage, payAmount, payForm, payMethods, canPayDeposit, canPayFinal,
         openPay, onProofFile, submitPayment,
-        sendMessage,
-        quoteForm, saveQuote, saveIntlShipping, setStatus,
-        shipModal, shipForm, openShip, confirmShip,
-        verifyPayment,
+        sendMessage, quoteForm, saveQuote, saveIntlShipping, setStatus,
+        shipModal, shipForm, openShip, confirmShip, verifyPayment,
         showAddressForm, addr, saveAddress, deleteAddress,
         saveSettings
       };
