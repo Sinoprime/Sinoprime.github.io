@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>PrimeBuy — China Shopping Agent</title>
+<title>Sinoprime — China Shopping Agent</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
@@ -18,6 +22,13 @@
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:12px; font-weight:600; }
   .hide-scrollbar::-webkit-scrollbar { display:none; }
   .row-err { background:#fef2f2; }
+  .font-playfair { font-family:'Playfair Display', Georgia, serif; font-style: italic; }
+  .step-body { max-height:0; overflow:hidden; opacity:0; transition:max-height .3s ease, opacity .25s ease; }
+  .step-body.open { max-height:260px; opacity:1; }
+  .step-arrow { transition: transform .25s ease; display:inline-block; }
+  .step-arrow.open { transform: rotate(180deg); }
+  .fade-enter-active, .fade-leave-active { transition: opacity .18s ease, transform .18s ease; }
+  .fade-enter-from, .fade-leave-to { opacity:0; transform: translateY(6px); }
 </style>
 </head>
 <body>
@@ -26,28 +37,28 @@
   <!-- ============ 顶部导航 ============ -->
   <header class="bg-white border-b sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-      <a href="#/home" class="font-extrabold text-lg tracking-tight shrink-0">
-        <span class="text-amber-500">Prime</span>Buy
+      <a href="#/home" class="font-extrabold text-lg tracking-tight shrink-0" style="font-weight:800">
+        <span class="text-gray-900">Sino</span><span class="text-amber-500">prime</span>
       </a>
 
-      <!-- 桌面端菜单 -->
       <nav class="hidden md:flex items-center gap-4 text-sm">
         <template v-if="session">
           <a href="#/orders" class="text-gray-600 hover:text-gray-900">Orders</a>
           <a href="#/addresses" class="text-gray-600 hover:text-gray-900">Addresses</a>
           <a v-if="isAdmin" href="#/admin/orders" class="text-amber-600 font-semibold">Admin</a>
           <a href="#/settings" class="text-gray-600 hover:text-gray-900">Settings</a>
+          <button v-if="isAdmin" @click="toggleLang" class="text-[11px] border px-2 py-1 rounded text-gray-600">
+            {{ lang === 'zh' ? 'EN' : '中文' }}
+          </button>
           <button @click="signOut" class="text-gray-500 hover:text-gray-900">Sign out</button>
         </template>
         <a v-else href="#/login" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white">Sign in</a>
       </nav>
 
-      <!-- 手机端汉堡 -->
       <button class="md:hidden p-2 -mr-2 text-2xl leading-none text-gray-700"
               @click.stop="toggleMobileMenu" aria-label="Menu">☰</button>
     </div>
 
-    <!-- 手机端下拉 -->
     <div v-if="mobileMenu" class="md:hidden border-t bg-white" @click.stop>
       <div class="px-4 py-2 flex flex-col text-sm">
         <template v-if="session">
@@ -56,6 +67,9 @@
           <a v-if="isAdmin" href="#/admin/orders" class="py-2.5 border-b text-amber-600 font-semibold"
              @click="mobileMenu = false">Admin</a>
           <a href="#/settings" class="py-2.5 border-b" @click="mobileMenu = false">Settings</a>
+          <button v-if="isAdmin" @click="mobileMenu = false; toggleLang()" class="py-2.5 border-b text-left text-gray-600">
+            {{ lang === 'zh' ? 'Switch to English' : '切换到中文' }}
+          </button>
           <button @click="mobileMenu = false; signOut()" class="py-2.5 text-left text-gray-500">Sign out</button>
         </template>
         <a v-else href="#/login" class="py-2.5" @click="mobileMenu = false">Sign in</a>
@@ -81,19 +95,77 @@
         </div>
       </div>
 
-      <div class="grid sm:grid-cols-3 gap-4">
-        <div class="card p-5"><div class="text-2xl mb-2">1️⃣</div><h3 class="font-bold">Submit a link</h3>
-          <p class="text-sm text-gray-500 mt-1">Paste the product URL, add size/color notes and screenshots.</p></div>
-        <div class="card p-5"><div class="text-2xl mb-2">2️⃣</div><h3 class="font-bold">Get a quote</h3>
-          <p class="text-sm text-gray-500 mt-1">We confirm availability and send you the total cost.</p></div>
-        <div class="card p-5"><div class="text-2xl mb-2">3️⃣</div><h3 class="font-bold">Pay &amp; receive</h3>
-          <p class="text-sm text-gray-500 mt-1">Pay the deposit, then the international shipping fee when ready.</p></div>
+      <!-- 1-2-3 手风琴卡片 -->
+      <div class="grid sm:grid-cols-3 gap-4 items-start">
+        <div v-for="(step, i) in steps" :key="i"
+             class="card p-5 cursor-pointer select-none" @click="toggleStep(i)">
+          <div class="flex items-start justify-between">
+            <div class="text-2xl mb-1">{{ step.icon }}</div>
+            <span class="step-arrow text-gray-400 text-sm" :class="{ open: openStep === i }">▾</span>
+          </div>
+          <h3 class="font-bold">{{ step.title }}</h3>
+          <p class="text-sm text-gray-500 mt-1">{{ step.sub }}</p>
+          <div class="step-body" :class="{ open: openStep === i }">
+            <p class="pt-3 mt-3 border-t text-xs text-gray-600 leading-relaxed">{{ step.detail }}</p>
+          </div>
+        </div>
       </div>
 
-      <a v-if="settings.support_enabled && supportHref" :href="supportHref" target="_blank" rel="noopener"
-         class="fixed bottom-6 right-5 z-30 inline-flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-xl hover:bg-gray-800">
-        <span class="text-lg">💬</span><span>{{ settings.support_label || 'Customer Support' }}</span>
-      </a>
+      <!-- 1对1 买手广告板块 -->
+      <div class="mt-16 mb-12 max-w-3xl mx-auto">
+        <div class="bg-gray-50/80 border border-gray-100 rounded-2xl p-8 md:p-12 text-center">
+          <div class="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-full px-3.5 py-1 mb-6">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span class="text-xs text-gray-600 font-medium">Fast Reply • Usually within minutes</span>
+          </div>
+
+          <h2 class="text-2xl md:text-4xl font-extrabold text-gray-900 leading-tight">
+            Your
+            <span class="font-playfair relative inline-block px-1">
+              1-on-1
+              <span class="absolute left-0 bottom-1 w-full h-2.5 bg-yellow-300/70 -z-10"></span>
+            </span>
+            Personal Buyer in China.
+          </h2>
+
+          <p class="mt-4 text-sm md:text-base text-gray-600 max-w-xl mx-auto leading-relaxed">
+            Skip automated bots. Get real human communication, careful quality inspection,
+            and white-glove packing for every item.
+          </p>
+        </div>
+      </div>
+
+      <!-- 客服气泡 -->
+      <div v-if="settings.support_enabled !== false" class="support-widget fixed bottom-6 right-5 z-30">
+        <transition name="fade">
+          <div v-if="supportOpen" class="absolute bottom-16 right-0 w-64 bg-white border border-gray-200 rounded-2xl shadow-xl p-2">
+            <a v-if="telegramHref" :href="telegramHref" target="_blank" rel="noopener"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-sky-500" fill="currentColor"><path d="M21.9 4.6c-.3-.2-.7-.3-1.1-.2L2.9 11c-.4.2-.7.5-.7.9 0 .4.2.8.6.9l4.5 1.7 1.7 5.5c.1.4.4.6.8.7.4 0 .8-.1 1-.4l2.5-2.6 4.6 3.4c.3.2.6.3.9.3.1 0 .3 0 .4-.1.4-.2.7-.5.8-1l3.2-14.5c.1-.4 0-.8-.3-1.1z"/></svg>
+              <span>
+                <span class="block text-sm font-semibold text-gray-900">Chat on Telegram</span>
+                <span class="block text-[11px] text-gray-400">Fastest reply • Auto-translate</span>
+              </span>
+            </a>
+            <a v-if="whatsappHref" :href="whatsappHref" target="_blank" rel="noopener"
+               class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 text-emerald-500" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.4-5.6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-.9-.3-1.7-1-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.2-.3.3-.5 0-.2 0-.3-.1-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9 0 1.1.8 2.2.9 2.4.1.2 1.6 2.5 3.9 3.4 2.3.9 2.3.6 2.7.6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1z"/></svg>
+              <span>
+                <span class="block text-sm font-semibold text-gray-900">Chat on WhatsApp</span>
+                <span class="block text-[11px] text-gray-400">Available worldwide</span>
+              </span>
+            </a>
+          </div>
+        </transition>
+
+        <button @click.stop="toggleSupport"
+                class="inline-flex items-center gap-2 pl-3 pr-4 py-3 rounded-full bg-gray-900 text-white text-sm font-semibold shadow-xl hover:bg-gray-800">
+          <span class="text-lg">💬</span><span>Customer Support</span>
+        </button>
+      </div>
     </section>
 
     <!-- ================= LOGIN ================= -->
@@ -134,7 +206,6 @@
         </div>
       </div>
 
-      <!-- ---------- 单个 ---------- -->
       <div v-if="orderMode === 'single'" class="card p-5 max-w-2xl mx-auto">
         <div class="space-y-3">
           <div>
@@ -168,22 +239,18 @@
         </div>
       </div>
 
-      <!-- ---------- 批量 ---------- -->
       <div v-else class="space-y-4 max-w-3xl mx-auto">
         <div class="card p-5">
           <h3 class="font-bold text-sm mb-1">Add items one by one</h3>
           <p class="text-xs text-gray-500 mb-3">Fill in an item, then collapse it and add the next one.</p>
 
           <div v-for="(it, idx) in batchItems" :key="it.key" class="border rounded-xl mb-2">
-            <!-- 折叠摘要 -->
             <div v-if="it.collapsed" class="flex items-center gap-2 px-3 py-2.5 text-sm">
               <span class="font-semibold shrink-0">Item #{{ idx + 1 }}</span>
               <span class="text-gray-500 truncate flex-1">{{ shortUrl(it.url) }} | Qty: {{ it.quantity }}</span>
               <button @click="it.collapsed = false" class="text-xs text-blue-600 px-1">Edit</button>
               <button @click="removeBatchItem(idx)" class="text-xs text-red-500 px-1">✕</button>
             </div>
-
-            <!-- 展开表单 -->
             <div v-else class="p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-600">Item #{{ idx + 1 }}</span>
@@ -211,7 +278,6 @@
             {{ submitting ? 'Submitting…' : 'Submit All (' + batchItems.length + ') Items for Quote' }}</button>
         </div>
 
-        <!-- Excel 导入 -->
         <div class="card p-5">
           <h3 class="font-bold text-sm mb-1">Bulk upload via Excel / CSV</h3>
           <p class="text-xs text-gray-500 mb-3">Download the template, fill it in, then upload.</p>
@@ -286,17 +352,15 @@
         <div class="space-y-3">
           <div v-for="o in orders" :key="o.id" class="card p-4 flex items-start gap-3">
             <input type="checkbox" class="mt-1" :value="o.id" v-model="selectedIds"
-                   :disabled="!isSelectable(o)" :title="isSelectable(o) ? '' : 'Only unpaid or cancelled orders can be selected'" />
-
+                   :disabled="!isSelectable(o)" :title="isSelectable(o) ? '' : 'Only pending-quote or cancelled orders can be selected'" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-mono text-xs text-gray-500">{{ o.order_no }}</span>
-                <span class="chip" :class="statusMeta(o.status).cls">{{ statusMeta(o.status).label }}</span>
+                <span class="chip" :class="statusMeta(o.status).cls">{{ statusMeta(o.status).en }}</span>
               </div>
               <a :href="'#/orders/' + o.id" class="font-medium text-sm truncate block mt-1">{{ o.product_title || o.product_url }}</a>
               <p class="text-xs text-gray-400">{{ fmtDate(o.created_at) }}</p>
             </div>
-
             <div class="text-right shrink-0">
               <p class="font-bold">${{ money(totalOf(o)) }}</p>
               <div class="flex gap-2 justify-end mt-1">
@@ -317,7 +381,7 @@
       <template v-else>
         <div class="flex items-center justify-between mb-3">
           <a href="#/orders" class="text-sm text-gray-500">&larr; Back</a>
-          <span class="chip" :class="statusMeta(currentOrder.status).cls">{{ statusMeta(currentOrder.status).label }}</span>
+          <span class="chip" :class="statusMeta(currentOrder.status).cls">{{ statusMeta(currentOrder.status).en }}</span>
         </div>
 
         <div class="card p-5 mb-4">
@@ -350,11 +414,9 @@
           <p class="text-xs mt-3" :class="paymentHint(currentOrder).cls">{{ paymentHint(currentOrder).text }}</p>
 
           <div v-if="!isAdmin" class="mt-4 flex flex-wrap gap-2">
-            <button v-if="currentOrder.status === 'QUOTED'" @click="acceptQuote" class="btn px-4 py-2 bg-green-600 text-white text-sm">Accept quote</button>
             <button v-if="canPayDeposit" @click="openPay('deposit')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay deposit ${{ money(depositOf(currentOrder)) }}</button>
             <button v-if="canPayFinal" @click="openPay('final')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay int'l shipping ${{ money(currentOrder.intl_shipping) }}</button>
-            <button v-if="currentOrder.status === 'SHIPPED'" @click="confirmReceived" class="btn px-4 py-2 bg-gray-900 text-white text-sm">Confirm received</button>
-            <button v-if="['NEW','QUOTED'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
+            <button v-if="['NEW','AWAITING_PAYMENT'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
           </div>
         </div>
 
@@ -423,7 +485,7 @@
       </div>
     </section>
 
-    <!-- ================= SETTINGS (profile) ================= -->
+    <!-- ================= SETTINGS ================= -->
     <section v-else-if="route.path === '/settings'">
       <h2 class="font-bold text-lg mb-4">Settings</h2>
       <div class="card p-5 max-w-xl space-y-3">
@@ -459,7 +521,7 @@
         <button v-for="t in adminTabs" :key="t.key" @click="adminFilter = t.key"
                 :class="['px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap',
                          adminFilter === t.key ? 'bg-amber-400 text-gray-900' : 'bg-white text-gray-600 border']">
-          {{ t.label }} ({{ adminCount(t.key) }})</button>
+          {{ lang === 'zh' ? t.zh : t.en }} ({{ adminCount(t.key) }})</button>
       </div>
 
       <div class="space-y-2">
@@ -467,7 +529,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <span class="font-mono text-xs text-gray-500">{{ o.order_no }}</span>
-              <span class="chip" :class="statusMeta(o.status).cls">{{ statusMeta(o.status).label }}</span>
+              <span class="chip" :class="statusMeta(o.status).cls">{{ lang === 'zh' ? statusMeta(o.status).zh : statusMeta(o.status).en }}</span>
             </div>
             <p class="text-sm font-medium truncate mt-1">{{ o.product_title || o.product_url }}</p>
             <p class="text-xs text-gray-400">{{ o.profile_email }}</p>
@@ -483,7 +545,7 @@
       <template v-else>
         <div class="flex items-center justify-between mb-3">
           <a href="#/admin/orders" class="text-sm text-gray-500">&larr; Queue</a>
-          <span class="chip" :class="statusMeta(currentOrder.status).cls">{{ statusMeta(currentOrder.status).label }}</span>
+          <span class="chip" :class="statusMeta(currentOrder.status).cls">{{ lang === 'zh' ? statusMeta(currentOrder.status).zh : statusMeta(currentOrder.status).en }}</span>
         </div>
 
         <div class="card p-5 mb-4">
@@ -522,16 +584,15 @@
           <div class="flex gap-2 items-end">
             <label class="block flex-1"><span class="text-xs text-gray-500">Amount (USD)</span>
               <input v-model.number="quoteForm.intl_shipping" type="number" step="0.01" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-            <button @click="saveIntlShipping" :disabled="submitting" class="btn px-4 py-2 bg-blue-600 text-white text-sm">Set &amp; request payment</button>
+            <button @click="saveIntlShipping" :disabled="submitting" class="btn px-4 py-2 bg-blue-600 text-white text-sm">Set &amp; request shipping</button>
           </div>
         </div>
 
         <div class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-3">Actions</h3>
           <div class="flex flex-wrap gap-2">
-            <button v-if="currentOrder.status === 'PURCHASING'" @click="setStatus('PURCHASED')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Mark purchased</button>
-            <button v-if="currentOrder.status === 'FINAL_PAID'" @click="openShip" class="btn px-4 py-2 bg-gray-900 text-white text-sm">Ship &amp; add tracking</button>
-            <button v-if="!['SHIPPED','COMPLETED','CANCELLED'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
+            <button v-if="currentOrder.status === 'SHIPPING_DUE'" @click="openShip" class="btn px-4 py-2 bg-gray-900 text-white text-sm">Ship &amp; add tracking</button>
+            <button v-if="!['SHIPPED','CANCELLED'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
           </div>
         </div>
 
@@ -594,6 +655,8 @@
             <input v-model="settingsForm.paypal_link" placeholder="https://paypal.me/..." class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
           <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
             <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+          <label class="block"><span class="text-xs text-gray-500">WhatsApp link (optional)</span>
+            <input v-model="settingsForm.support_url" placeholder="https://wa.me/8613800000000" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
 
           <div class="border-t pt-3 mt-1 space-y-3">
             <p class="text-xs font-bold text-gray-700">Homepage quick support button</p>
@@ -601,9 +664,6 @@
               <input type="checkbox" v-model="settingsForm.support_enabled" /> Show quick support button on homepage</label>
             <label class="block"><span class="text-xs text-gray-500">Button label</span>
               <input v-model="settingsForm.support_label" placeholder="Customer Support" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-            <label class="block"><span class="text-xs text-gray-500">Button link (any URL)</span>
-              <input v-model="settingsForm.support_url" placeholder="https://t.me/your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-            <p class="text-[11px] text-gray-400">Leave empty to use the Telegram handle above.</p>
           </div>
 
           <button @click="saveSettings" :disabled="submitting" class="btn w-full py-2.5 bg-gray-900 text-white">Save settings</button>
@@ -616,7 +676,7 @@
     </section>
   </main>
 
-  <!-- ============ 支付弹窗 ============ -->
+  <!-- ============ modals ============ -->
   <div v-if="payModal" class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-sm rounded-2xl p-5">
       <div class="flex justify-between items-center mb-3">
@@ -655,7 +715,6 @@
     </div>
   </div>
 
-  <!-- ============ 发货弹窗 ============ -->
   <div v-if="shipModal" class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-sm rounded-2xl p-5">
       <h3 class="font-bold mb-3">Ship order</h3>
@@ -672,7 +731,6 @@
     </div>
   </div>
 
-  <!-- ============ 编辑订单弹窗 ============ -->
   <div v-if="editModal" class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-2xl p-5 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -680,10 +738,8 @@
         <button @click="editModal = false" class="text-gray-400 text-xl">&times;</button>
       </div>
       <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Product link *</label>
-          <input v-model="editForm.url" class="w-full border rounded-xl px-3 py-2 text-sm" />
-        </div>
+        <div><label class="block text-xs font-semibold text-gray-600 mb-1">Product link *</label>
+          <input v-model="editForm.url" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
         <div class="grid grid-cols-2 gap-2">
           <div><label class="block text-xs text-gray-500 mb-1">Quantity</label>
             <input v-model.number="editForm.quantity" type="number" min="1" class="w-full border rounded-xl px-3 py-2 text-sm" /></div>
@@ -692,7 +748,6 @@
         </div>
         <div><label class="block text-xs text-gray-500 mb-1">Notes</label>
           <textarea v-model="editForm.note" rows="2" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea></div>
-
         <div>
           <label class="block text-xs text-gray-500 mb-1">Screenshots</label>
           <div class="flex flex-wrap gap-2 mb-2">
@@ -706,7 +761,6 @@
           <input id="editFiles" type="file" multiple accept="image/*" class="hidden" style="display:none" @change="onEditFiles" />
           <p v-if="editForm.files.length" class="text-xs text-green-600 mt-1">{{ editForm.files.length }} new file(s)</p>
         </div>
-
         <div class="flex gap-2">
           <button @click="editModal = false" class="btn flex-1 py-2 bg-gray-100 text-gray-700 text-sm">Cancel</button>
           <button @click="saveEditedOrder" :disabled="submitting" class="btn flex-1 py-2 bg-blue-600 text-white text-sm">Save</button>
@@ -715,7 +769,6 @@
     </div>
   </div>
 
-  <!-- 图片预览 -->
   <div v-if="preview" @click="preview = null" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <img :src="preview" class="max-w-full max-h-full object-contain" />
   </div>
@@ -732,7 +785,7 @@
   if (typeof Vue === 'undefined') { fatal('Vue not loaded'); return; }
   if (!window.supabase || typeof window.supabase.createClient !== 'function') { fatal('Supabase SDK not loaded'); return; }
 
-  const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+  const { createApp, ref, computed, onMounted, onUnmounted, watch } = Vue;
 
   const SUPABASE_URL = 'https://neatmclqqfdjonlwtpxv.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_2sTUcfz4DhsC7fAAdSsLvg_0O-UMoUu';
@@ -741,30 +794,191 @@
   try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
   catch (e) { fatal('Supabase init failed: ' + e.message); return; }
 
+  // ===== 中文翻译词典（管理员可切换）=====
+  const I18N_ZH = {
+    'Orders': '订单', 'Addresses': '地址', 'Admin': '后台', 'Settings': '设置',
+    'Sign out': '退出登录', 'Sign in': '登录', 'Sign up': '注册',
+    'Switch to English': '切换到英文', 'Auto-translate': '自动翻译',
+
+    'Buy anything from China': '从中国代购任何商品',
+    'Paste a product link from Taobao, 1688, Weidian or Xianyu. We purchase it for you, inspect it, and ship it worldwide.':
+      '粘贴淘宝、1688、微店或闲鱼的商品链接。我们代你采购、验货，并邮寄到全球。',
+    'Start an order': '开始下单',
+
+    'Submit Links': '提交链接',
+    'Paste product URLs with size, color, and notes.': '粘贴商品链接，注明尺码、颜色和备注。',
+    'Supported platforms: Taobao, 1688, Weidian, Xianyu, Pinduoduo, or any Chinese store link. Tips: Please paste the exact SKU/variant text and upload screenshots if possible so we buy the exact item you want.':
+      '支持平台：淘宝、1688、微店、闲鱼、拼多多，或任何中国商店链接。提示：请粘贴准确的 SKU/规格文字，并尽量上传截图，确保买到你想要的款式。',
+    'Get Fast Quote': '快速报价',
+    'We quickly check stock and send a quote covering item cost + service fee.':
+      '我们快速确认库存，并发送包含商品费和服务费的报价。',
+    'Fast turnaround: Once submitted, we verify item availability and domestic China shipping within a few hours. Transparent breakdown: Your first quote includes Item Price + Domestic Shipping + Service Fee only—no hidden charges.':
+      '快速响应：提交后几小时内确认库存和国内运费。费用透明：首笔报价仅包含商品费 + 国内运费 + 服务费，无隐藏费用。',
+    '2-Step Payment': '两步付款',
+    'Pay for items first. International shipping is paid after warehouse weighing.':
+      '先支付商品款，国际运费在仓库称重后支付。',
+    'Step 1 (Start Buying): Pay the initial quote (item cost + service fee) so we can place your order immediately. Step 2 (International Shipping): Exact shipping rates depend on final parcel weight and size. Once your items arrive at our warehouse and are packed, we weigh the parcel and send you the exact shipping bill before dispatch.':
+      '第一步（开始采购）：支付首笔报价（商品费 + 服务费），我们立即下单。第二步（国际运费）：运费取决于包裹最终重量和尺寸。商品到仓打包后，我们称重并发送准确运费账单，付款后发货。',
+
+    'Fast Reply • Usually within minutes': '快速回复 • 通常几分钟内',
+    'Your': '你的',
+    'Personal Buyer in China.': '中国专属买手。',
+    'Skip automated bots. Get real human communication, careful quality inspection, and white-glove packing for every item.':
+      '跳过自动机器人。享受真人沟通、细致验货和精致打包服务。',
+
+    'Customer Support': '客服', 'Chat on Telegram': 'Telegram 联系',
+    'Fastest reply • Auto-translate': '最快回复 • 自动翻译',
+    'Chat on WhatsApp': 'WhatsApp 联系', 'Available worldwide': '全球可用',
+
+    'Orders': '订单', 'My orders': '我的订单', '+ New order': '新建订单',
+    'Select All': '全选', 'Delete Selected': '删除所选', 'No orders yet.': '暂无订单',
+    'Edit': '编辑', 'View': '查看', 'Loading…': '加载中…', 'Loading order…': '加载订单…',
+    'Order not found.': '订单不存在', 'Cancel': '取消', 'Save': '保存', 'Delete': '删除',
+
+    'New order': '新建订单', 'Single': '单个', 'Batch': '批量',
+    'Product link': '商品链接', 'Product name (optional)': '商品名称（选填）',
+    'Quantity': '数量', 'Size / color / variant': '尺码 / 颜色 / 规格',
+    'Screenshots (optional, up to 3)': '截图（选填，最多 3 张）', 'Choose files': '选择文件',
+    'Notes': '备注', 'Shipping address': '收货地址', 'Manage addresses': '管理地址',
+    'Submit order': '提交订单', 'Submitting…': '提交中…',
+
+    'Add items one by one': '逐条添加商品',
+    'Fill in an item, then collapse it and add the next one.': '填写一件商品，折叠后添加下一件。',
+    '+ Add Another Item': '+ 再添加一件商品',
+    'Submit All': '全部提交', 'Items for Quote': '件商品获取报价',
+
+    'Bulk upload via Excel / CSV': '通过 Excel / CSV 批量上传',
+    'Download the template, fill it in, then upload.': '下载模板，填写后上传。',
+    'Download Sample Template (.xlsx)': '下载示例模板 (.xlsx)',
+    'Upload .xlsx / .csv': '上传 .xlsx / .csv',
+    'Confirm & Submit Batch': '确认并批量提交',
+
+    'Cost breakdown': '费用明细', 'Item price': '商品费',
+    'Domestic shipping': '国内运费', 'Service fee': '服务费', 'Insurance': '保险',
+    'Deposit': '首付款', 'Int\'l shipping': '国际运费', 'Total': '合计',
+    'Accept & pay deposit': '接受并支付首付款', 'Pay deposit': '支付首付款',
+    'Pay int\'l shipping': '支付国际运费', 'Tracking': '物流', 'Messages': '消息',
+    'Ask a question…': '提问…', 'Send': '发送', 'No messages yet.': '暂无消息',
+    'Edit order': '编辑订单', 'Ships & add tracking': '发货并填写运单号',
+
+    'Addresses': '地址', '+ Add address': '新增地址', 'Close': '关闭',
+    'Receiver name *': '收件人姓名 *', 'Phone': '电话', 'Country *': '国家 *',
+    'State / Province': '省 / 州', 'City': '城市', 'ZIP / Postal code': '邮编',
+    'Address line 1 *': '地址行 1 *', 'Address line 2': '地址行 2',
+    'Default': '默认', 'No addresses yet.': '暂无地址',
+
+    'Email': '邮箱', 'Display name': '显示名称', 'New password (optional)': '新密码（选填）',
+    'Leave empty to keep current': '留空表示不修改', 'Save changes': '保存修改',
+
+    'Order queue': '订单队列', 'Payments': '收款', 'Settings': '设置',
+    'Payments to verify': '待核验收款', 'Nothing here.': '暂无数据',
+    'Quote (USD)': '报价（USD）', 'Send quote': '发送报价', 'Update quote': '更新报价',
+    'International shipping': '国际运费', 'Amount (USD)': '金额（USD）',
+    'Set & request shipping': '设置并请求支付运费', 'Actions': '操作',
+    'Ship & add tracking': '发货并填写运单号', 'Reply to customer…': '回复客户…',
+    'Store settings': '店铺设置', 'Service fee — fixed (USD)': '服务费 — 固定（USD）',
+    'Service fee — percent (%)': '服务费 — 百分比（%）', 'USDT TRC20 address': 'USDT TRC20 地址',
+    'PayPal link': 'PayPal 链接', 'Support Telegram': '客服 Telegram',
+    'WhatsApp link (optional)': 'WhatsApp 链接（选填）',
+    'Homepage quick support button': '首页快捷客服按钮',
+    'Show quick support button on homepage': '在首页显示快捷客服按钮',
+    'Button label': '按钮文字', 'Save settings': '保存设置',
+
+    'Ship order': '发货', 'Tracking number': '运单号', 'Carrier (optional)': '承运商（选填）',
+    'Confirm': '确认', 'Add images': '添加图片', 'Screenshots': '截图',
+
+    'Pay deposit': '支付首付款', 'Pay shipping': '支付运费', 'Pay': '支付',
+    'Send USDT (TRC20) to:': 'USDT（TRC20）收款地址：',
+    'Then paste the transaction ID below.': '然后在下方粘贴交易号。',
+    'Pay via PayPal:': '通过 PayPal 支付：', 'Not configured.': '未配置。',
+    'After paying, paste your transaction ID below.': '支付后，在下方粘贴交易号。',
+    'Upload proof': '上传凭证', 'Submit payment': '提交付款',
+
+    'Pending Quote': '待报价', 'Awaiting Payment': '待付货款', 'Purchasing': '采购中',
+    'Shipping Due': '待付国际运费', 'Shipped': '已发货', 'Cancelled': '已取消',
+    'All': '全部', 'Submitted': '已提交', 'Quoted': '已报价'
+  };
+
+  // ===== 语言切换（DOM 翻译层）=====
+  const lang = ref(localStorage.getItem('sinoprime_lang') || 'en');
+  const originals = new Map();
+  let applying = false;
+
+  function translateTextNode(node) {
+    const raw = node.nodeValue;
+    if (!raw) return;
+    const key = raw.trim();
+    if (!key || key.length > 300) return;
+    const zh = I18N_ZH[key];
+    if (!zh) return;
+    if (!originals.has(node)) originals.set(node, raw);
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    node.nodeValue = lead + zh + trail;
+  }
+
+  function translateTree(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) translateTextNode(n);
+    root.querySelectorAll && root.querySelectorAll('[placeholder]').forEach(el => {
+      const key = (el.getAttribute('placeholder') || '').trim();
+      if (I18N_ZH[key]) {
+        if (!el.dataset.origPlaceholder) el.dataset.origPlaceholder = el.getAttribute('placeholder');
+        el.setAttribute('placeholder', I18N_ZH[key]);
+      }
+    });
+  }
+
+  function restoreTree(root) {
+    originals.forEach((orig, node) => {
+      try { if (node.isConnected && (!root || (root.contains && root.contains(node)))) node.nodeValue = orig; } catch (e) {}
+    });
+    root.querySelectorAll && root.querySelectorAll('[data-orig-placeholder]').forEach(el => {
+      el.setAttribute('placeholder', el.dataset.origPlaceholder);
+    });
+  }
+
+  function applyLang() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    applying = true;
+    try {
+      if (lang.value === 'zh') translateTree(app);
+      else restoreTree(app);
+    } finally { applying = false; }
+  }
+
+  // 观察 DOM 变化，动态内容也保持翻译
+  let observer = null;
+  function startObserver() {
+    const app = document.getElementById('app');
+    if (!app || observer) return;
+    observer = new MutationObserver((muts) => {
+      if (applying || lang.value !== 'zh') return;
+      applying = true;
+      try {
+        muts.forEach(m => {
+          if (m.type === 'characterData') translateTextNode(m.target);
+          m.addedNodes && m.addedNodes.forEach(n => {
+            if (n.nodeType === 1) translateTree(n);
+            else if (n.nodeType === 3) translateTextNode(n);
+          });
+        });
+      } finally { applying = false; }
+    });
+    observer.observe(app, { childList: true, subtree: true, characterData: true });
+  }
+
   createApp({
     setup() {
-      // ---------- routing ----------
       const route = ref(parseHash());
       function parseHash() {
-        const raw = (location.hash || '#/home').replace(/^#/, '');
+        const raw = (location.hash || '#/home').replace(/#/, '');
         return { path: raw.split('?')[0] || '/home' };
       }
-      const onHash = () => {
-        route.value = parseHash();
-        mobileMenu.value = false;
-        window.scrollTo(0, 0);
-        const p = route.value.path;
-        if (p.startsWith('/orders/') && p !== '/orders') loadOrder(p.split('/')[2]);
-        if (p.startsWith('/admin/orders/')) loadOrder(p.split('/')[3]);
-        if (p === '/admin/payments') loadPendingPayments();
-        if (p === '/admin/settings') loadSettings();
-        if (p === '/orders') loadOrders();
-        if (p === '/addresses') loadAddresses();
-        if (p === '/admin/orders') loadAdminOrders();
-        if (p === '/settings') loadProfile();
-      };
 
-      // ---------- state ----------
       const session = ref(null);
       const isAdmin = ref(false);
       const banner = ref(null);
@@ -774,6 +988,41 @@
       const loadingOrder = ref(false);
       const preview = ref(null);
       const mobileMenu = ref(false);
+      const supportOpen = ref(false);
+
+      // 手风琴
+      const openStep = ref(null);
+      const steps = [
+        { icon: '1️⃣', title: 'Submit Links', sub: 'Paste product URLs with size, color, and notes.',
+          detail: 'Supported platforms: Taobao, 1688, Weidian, Xianyu, Pinduoduo, or any Chinese store link. Tips: Please paste the exact SKU/variant text and upload screenshots if possible so we buy the exact item you want.' },
+        { icon: '2️⃣', title: 'Get Fast Quote', sub: 'We quickly check stock and send a quote covering item cost + service fee.',
+          detail: 'Fast turnaround: Once submitted, we verify item availability and domestic China shipping within a few hours. Transparent breakdown: Your first quote includes Item Price + Domestic Shipping + Service Fee only—no hidden charges.' },
+        { icon: '3️⃣', title: '2-Step Payment', sub: 'Pay for items first. International shipping is paid after warehouse weighing.',
+          detail: 'Step 1 (Start Buying): Pay the initial quote (item cost + service fee) so we can place your order immediately. Step 2 (International Shipping): Exact shipping rates depend on final parcel weight and size. Once your items arrive at our warehouse and are packed, we weigh the parcel and send you the exact shipping bill before dispatch.' }
+      ];
+      const toggleStep = (i) => { openStep.value = openStep.value === i ? null : i; };
+
+      // 客服
+      const telegramHref = computed(() => {
+        const h = String((settings.value || {}).support_telegram || '').trim().replace(/^@/, '');
+        return h ? 'https://t.me/' + h : '';
+      });
+      const whatsappHref = computed(() => {
+        const raw = String((settings.value || {}).support_url || '').trim();
+        if (!raw) return '';
+        if (/^https?:\/\//i.test(raw)) return raw;
+        if (/^[\w-]+(\.[\w-]+)+/i.test(raw)) return 'https://' + raw;
+        return raw;
+      });
+
+      const toggleSupport = () => {
+        const hasTg = !!telegramHref.value;
+        const hasWa = !!whatsappHref.value;
+        if (!hasTg && !hasWa) { showBanner('Support contact is not configured yet'); return; }
+        if (hasTg && !hasWa) { window.open(telegramHref.value, '_blank', 'noopener'); return; }
+        if (hasWa && !hasTg) { window.open(whatsappHref.value, '_blank', 'noopener'); return; }
+        supportOpen.value = !supportOpen.value;
+      };
 
       const orders = ref([]);
       const adminOrdersAll = ref([]);
@@ -789,26 +1038,31 @@
       });
       const settingsForm = ref({});
 
-      const supportHref = computed(() => {
-        const s = settings.value || {};
-        const raw = String(s.support_url || '').trim();
-        if (raw) {
-          if (/^https?:\/\//i.test(raw)) return raw;
-          if (/^@/.test(raw)) return 'https://t.me/' + raw.slice(1);
-          if (/^[\w-]+(\.[\w-]+)+/i.test(raw)) return 'https://' + raw;
-          return raw;
-        }
-        const h = String(s.support_telegram || '').trim().replace(/^@/, '');
-        return h ? 'https://t.me/' + h : '';
-      });
-
       const showBanner = (text, type = 'error') => {
         banner.value = { text, type };
         clearTimeout(bannerTimer);
         bannerTimer = setTimeout(() => { banner.value = null; }, 3500);
       };
 
-      // ---------- auth ----------
+      // 路由
+      const onHash = () => {
+        route.value = parseHash();
+        mobileMenu.value = false;
+        supportOpen.value = false;
+        window.scrollTo(0, 0);
+        const p = route.value.path;
+        if (p.startsWith('/orders/') && p !== '/orders') loadOrder(p.split('/')[2]);
+        if (p.startsWith('/admin/orders/')) loadOrder(p.split('/')[3]);
+        if (p === '/admin/payments') loadPendingPayments();
+        if (p === '/admin/settings') loadSettings();
+        if (p === '/orders') loadOrders();
+        if (p === '/addresses') loadAddresses();
+        if (p === '/admin/orders') loadAdminOrders();
+        if (p === '/settings') loadProfile();
+        setTimeout(applyLang, 30);
+      };
+
+      // 认证
       const authTab = ref('signin');
       const authLoading = ref(false);
       const auth = ref({ email: '', password: '', msg: '', error: false });
@@ -816,11 +1070,17 @@
       const profileForm = ref({ display_name: '', password: '' });
 
       const toggleMobileMenu = () => { mobileMenu.value = !mobileMenu.value; };
-      const onDocClick = () => { if (mobileMenu.value) mobileMenu.value = false; };
+
+      const toggleLang = () => {
+        lang.value = lang.value === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('sinoprime_lang', lang.value);
+        setTimeout(applyLang, 20);
+      };
 
       const signOut = async () => {
         await sb.auth.signOut();
         session.value = null; isAdmin.value = false;
+        lang.value = 'en'; localStorage.setItem('sinoprime_lang', 'en');
         location.hash = '#/home';
       };
 
@@ -868,9 +1128,7 @@
         try {
           const { data } = await sb.from('shop_profiles').select('*').eq('id', u.id).maybeSingle();
           if (!data) {
-            await sb.from('shop_profiles').insert({
-              id: u.id, email: u.email, display_name: (u.email || '').split('@')[0]
-            });
+            await sb.from('shop_profiles').insert({ id: u.id, email: u.email, display_name: (u.email || '').split('@')[0] });
           }
           profileEmail.value = u.email;
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -909,7 +1167,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- helpers ----------
+      // 工具
       const money = (n) => Number(n || 0).toFixed(2);
       const fmtDate = (s) => {
         if (!s) return '';
@@ -924,18 +1182,14 @@
 
       const statusMeta = (s) => {
         const map = {
-          NEW: { label: 'Submitted', cls: 'bg-gray-100 text-gray-700' },
-          QUOTED: { label: 'Quoted', cls: 'bg-blue-100 text-blue-700' },
-          AWAITING_DEPOSIT: { label: 'Awaiting deposit', cls: 'bg-amber-100 text-amber-700' },
-          PURCHASING: { label: 'Purchasing', cls: 'bg-purple-100 text-purple-700' },
-          PURCHASED: { label: 'Purchased', cls: 'bg-indigo-100 text-indigo-700' },
-          AWAITING_FINAL: { label: 'Awaiting shipping payment', cls: 'bg-amber-100 text-amber-700' },
-          FINAL_PAID: { label: 'Ready to ship', cls: 'bg-teal-100 text-teal-700' },
-          SHIPPED: { label: 'Shipped', cls: 'bg-green-100 text-green-700' },
-          COMPLETED: { label: 'Completed', cls: 'bg-gray-100 text-gray-600' },
-          CANCELLED: { label: 'Cancelled', cls: 'bg-red-100 text-red-600' }
+          NEW: { en: 'Pending Quote', zh: '待报价', cls: 'bg-gray-100 text-gray-700' },
+          AWAITING_PAYMENT: { en: 'Awaiting Payment', zh: '待付货款', cls: 'bg-amber-100 text-amber-700' },
+          PURCHASING: { en: 'Purchasing', zh: '采购中', cls: 'bg-purple-100 text-purple-700' },
+          SHIPPING_DUE: { en: 'Shipping Due', zh: '待付国际运费', cls: 'bg-blue-100 text-blue-700' },
+          SHIPPED: { en: 'Shipped', zh: '已发货', cls: 'bg-green-100 text-green-700' },
+          CANCELLED: { en: 'Cancelled', zh: '已取消', cls: 'bg-red-100 text-red-600' }
         };
-        return map[s] || { label: s, cls: 'bg-gray-100 text-gray-600' };
+        return map[s] || { en: s, zh: s, cls: 'bg-gray-100 text-gray-600' };
       };
 
       const depositOf = (o) => Number(o && o.item_price || 0) + Number(o && o.domestic_shipping || 0)
@@ -945,13 +1199,13 @@
       const paymentHint = (o) => {
         if (o.payment_status === 'DEPOSIT_PENDING') return { text: 'Deposit submitted — waiting for verification.', cls: 'text-amber-600' };
         if (o.payment_status === 'FINAL_PENDING') return { text: 'Shipping fee submitted — waiting for verification.', cls: 'text-amber-600' };
-        if (o.status === 'AWAITING_DEPOSIT') return { text: 'Please pay the deposit to start purchasing.', cls: 'text-amber-700' };
-        if (o.status === 'AWAITING_FINAL') return { text: 'Please pay the international shipping fee.', cls: 'text-amber-700' };
-        if (o.status === 'COMPLETED') return { text: 'Order completed. Thank you!', cls: 'text-green-700' };
+        if (o.status === 'AWAITING_PAYMENT') return { text: 'Please pay the deposit to start purchasing.', cls: 'text-amber-700' };
+        if (o.status === 'SHIPPING_DUE') return { text: 'Please pay the international shipping fee.', cls: 'text-amber-700' };
+        if (o.status === 'SHIPPED') return { text: 'Package shipped. Thank you!', cls: 'text-green-700' };
         return { text: '', cls: '' };
       };
 
-      // ---------- orders ----------
+      // 订单
       const loadOrders = async () => {
         if (!session.value) return;
         loading.value = true;
@@ -987,7 +1241,6 @@
         try {
           const { data, error } = await sb.from('shop_orders').select('*').eq('id', id).maybeSingle();
           if (error) throw error;
-
           let profileEmail = null; let address = null;
           if (data) {
             const { data: prof } = await sb.from('shop_profiles').select('id, email').eq('id', data.user_id).maybeSingle();
@@ -1010,20 +1263,14 @@
         finally { loadingOrder.value = false; }
       };
 
-      // ---------- 选择 / 批量删除 ----------
+      // 选择/删除
       const selectedIds = ref([]);
       const isSelectable = (o) => o.status === 'NEW' || o.status === 'CANCELLED';
       const selectableOrders = computed(() => orders.value.filter(isSelectable));
-      const allSelected = computed(() =>
-        selectableOrders.value.length > 0 && selectableOrders.value.every(o => selectedIds.value.includes(o.id)));
+      const allSelected = computed(() => selectableOrders.value.length > 0
+        && selectableOrders.value.every(o => selectedIds.value.includes(o.id)));
 
-      const toggleSelectAll = (e) => {
-        if (e.target.checked) {
-          selectedIds.value = selectableOrders.value.map(o => o.id);
-        } else {
-          selectedIds.value = [];
-        }
-      };
+      const toggleSelectAll = (e) => { selectedIds.value = e.target.checked ? selectableOrders.value.map(o => o.id) : []; };
 
       const deleteSelected = async () => {
         if (!selectedIds.value.length) return;
@@ -1039,13 +1286,13 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- 单条编辑 ----------
+      // 编辑订单
       const editModal = ref(false);
       const editForm = ref({ url: '', quantity: 1, variant: '', note: '', files: [], existingImages: [] });
       const editingOrder = ref(null);
 
       const openEdit = (o) => {
-        if (o.status !== 'NEW') { showBanner('Only orders awaiting quote can be edited'); return; }
+        if (o.status !== 'NEW') { showBanner('Only pending-quote orders can be edited'); return; }
         editingOrder.value = o;
         editForm.value = {
           url: o.product_url || '', quantity: Number(o.quantity || 1),
@@ -1055,9 +1302,7 @@
         editModal.value = true;
       };
 
-      const onEditFiles = (e) => {
-        editForm.value.files = Array.from(e.target.files || []).slice(0, 3);
-      };
+      const onEditFiles = (e) => { editForm.value.files = Array.from(e.target.files || []).slice(0, 3); };
 
       const saveEditedOrder = async () => {
         if (!editForm.value.url.trim()) { showBanner('Product link is required'); return; }
@@ -1070,13 +1315,12 @@
             if (up.error) throw up.error;
             newUrls.push(sb.storage.from('shop-products').getPublicUrl(path).data.publicUrl);
           }
-          const images = editForm.value.existingImages.concat(newUrls);
           const patch = {
             product_url: editForm.value.url.trim(),
             quantity: Number(editForm.value.quantity || 1),
             variant: editForm.value.variant.trim(),
             note: editForm.value.note.trim(),
-            product_images: images
+            product_images: editForm.value.existingImages.concat(newUrls)
           };
           const { error } = await sb.from('shop_orders').update(patch).eq('id', editingOrder.value.id);
           if (error) throw error;
@@ -1088,7 +1332,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- 单条下单 ----------
+      // 下单
       const orderForm = ref({ url: '', title: '', quantity: 1, variant: '', note: '', files: [], address_id: null });
       const onProductFiles = (e) => {
         const files = Array.from(e.target.files || []);
@@ -1131,7 +1375,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- 批量下单（卡片） ----------
+      // 批量卡片
       const orderMode = ref('single');
       const batchItems = ref([{ key: Date.now(), url: '', quantity: 1, variant: '', note: '', collapsed: false }]);
 
@@ -1139,7 +1383,6 @@
         batchItems.value.forEach(it => { it.collapsed = true; });
         batchItems.value.push({ key: Date.now() + Math.random(), url: '', quantity: 1, variant: '', note: '', collapsed: false });
       };
-
       const removeBatchItem = (idx) => { batchItems.value.splice(idx, 1); };
 
       const submitBatch = async () => {
@@ -1151,13 +1394,10 @@
           for (const it of valid) {
             const { error } = await sb.from('shop_orders').insert({
               user_id: session.value.user.id,
-              product_url: it.url.trim(),
-              product_title: '',
+              product_url: it.url.trim(), product_title: '',
               quantity: Number(it.quantity || 1),
-              variant: (it.variant || '').trim(),
-              note: (it.note || '').trim(),
-              product_images: [],
-              status: 'NEW', payment_status: 'UNPAID'
+              variant: (it.variant || '').trim(), note: (it.note || '').trim(),
+              product_images: [], status: 'NEW', payment_status: 'UNPAID'
             });
             if (error) throw error;
             n++;
@@ -1170,7 +1410,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- Excel / CSV 批量 ----------
+      // Excel / CSV
       const bulkFileName = ref('');
       const bulkRows = ref([]);
       const bulkNotice = ref('');
@@ -1200,7 +1440,7 @@
           const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = 'PrimeBuy_Bulk_Order_Template.xlsx';
+          a.download = 'SinoPrime_Bulk_Order_Template.xlsx';
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 2000);
         } catch (e) { showBanner('Template download failed: ' + (e.message || '')); }
@@ -1218,7 +1458,7 @@
         return String(v);
       };
 
-      const isSampleRow = (url, qty) => {
+      const isSampleRow = (url) => {
         const u = (url || '').toLowerCase();
         return u.indexOf('id=123456') !== -1 || /h\.5[a-z0-9]+/i.test(u) ||
                u === 'https://taobao.com' || u.indexOf('https://tb.cn') === 0;
@@ -1238,8 +1478,7 @@
       const parseCsv = (text) => {
         const lines = text.split(/\r?\n/).filter(l => l.trim());
         return lines.map(line => {
-          const cells = [];
-          let cur = '', inQ = false;
+          const cells = []; let cur = '', inQ = false;
           for (let i = 0; i < line.length; i++) {
             const ch = line[i];
             if (inQ) {
@@ -1265,8 +1504,7 @@
         try {
           let rows = [];
           if (file.name.toLowerCase().endsWith('.csv')) {
-            const text = await file.text();
-            rows = parseCsv(text);
+            rows = parseCsv(await file.text());
           } else {
             if (typeof ExcelJS === 'undefined') { showBanner('Excel library not loaded (CDN blocked)'); return; }
             const buf = await file.arrayBuffer();
@@ -1280,17 +1518,15 @@
               rows.push(cells);
             });
           }
-
           if (!rows.length) { showBanner('File is empty'); return; }
 
-          const out = [];
-          let skippedSamples = 0;
+          const out = []; let skippedSamples = 0;
           for (let i = 0; i < rows.length; i++) {
             const cells = rows[i].map(x => (x == null ? '' : String(x).trim()));
             const url = cells[0] || '', qty = cells[1] || '', variant = cells[2] || '', note = cells[3] || '';
             if (!url && !qty && !variant && !note) continue;
-            if (i === 0 && /product\s*link/i.test(url)) continue;    // header row
-            if (isSampleRow(url, qty)) { skippedSamples++; continue; }
+            if (i === 0 && /product\s*link/i.test(url)) continue;
+            if (isSampleRow(url)) { skippedSamples++; continue; }
             const row = { url, quantity: qty, variant, note, error: '' };
             validateRow(row);
             out.push(row);
@@ -1298,12 +1534,8 @@
           bulkRows.value = out;
           if (skippedSamples) bulkNotice.value = 'Skipped ' + skippedSamples + ' sample row(s) from the template.';
           if (!out.length) showBanner('No valid rows found');
-        } catch (err) {
-          console.error(err);
-          showBanner('Failed to read file: ' + (err.message || ''));
-        } finally {
-          e.target.value = '';
-        }
+        } catch (err) { console.error(err); showBanner('Failed to read file: ' + (err.message || '')); }
+        finally { e.target.value = ''; }
       };
 
       const removeBulkRow = (i) => { bulkRows.value.splice(i, 1); };
@@ -1317,13 +1549,10 @@
           for (const r of valid) {
             const { error } = await sb.from('shop_orders').insert({
               user_id: session.value.user.id,
-              product_url: r.url.trim(),
-              product_title: '',
+              product_url: r.url.trim(), product_title: '',
               quantity: parseInt(r.quantity, 10),
-              variant: (r.variant || '').trim(),
-              note: (r.note || '').trim(),
-              product_images: [],
-              status: 'NEW', payment_status: 'UNPAID'
+              variant: (r.variant || '').trim(), note: (r.note || '').trim(),
+              product_images: [], status: 'NEW', payment_status: 'UNPAID'
             });
             if (error) throw error;
             n++;
@@ -1335,29 +1564,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- customer actions ----------
-      const acceptQuote = async () => {
-        submitting.value = true;
-        try {
-          const { error } = await sb.from('shop_orders').update({ status: 'AWAITING_DEPOSIT' }).eq('id', currentOrder.value.id);
-          if (error) throw error;
-          currentOrder.value.status = 'AWAITING_DEPOSIT';
-          showBanner('Quote accepted — please pay the deposit', 'success');
-        } catch (e) { showBanner('Failed: ' + (e.message || '')); }
-        finally { submitting.value = false; }
-      };
-
-      const confirmReceived = async () => {
-        submitting.value = true;
-        try {
-          const { error } = await sb.from('shop_orders').update({ status: 'COMPLETED' }).eq('id', currentOrder.value.id);
-          if (error) throw error;
-          currentOrder.value.status = 'COMPLETED';
-          showBanner('Thank you! Order completed.', 'success');
-        } catch (e) { showBanner('Failed: ' + (e.message || '')); }
-        finally { submitting.value = false; }
-      };
-
+      // 客户操作
       const cancelOrder = async () => {
         if (!confirm('Cancel this order?')) return;
         submitting.value = true;
@@ -1370,7 +1577,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- payments ----------
+      // 支付
       const payModal = ref(false);
       const payStage = ref('deposit');
       const payAmount = ref(0);
@@ -1380,8 +1587,8 @@
         { key: 'usdt', label: 'USDT (TRC20)' },
         { key: 'uid', label: 'Exchange UID transfer' }
       ];
-      const canPayDeposit = computed(() => currentOrder.value && currentOrder.value.status === 'AWAITING_DEPOSIT' && currentOrder.value.payment_status !== 'DEPOSIT_PENDING');
-      const canPayFinal = computed(() => currentOrder.value && currentOrder.value.status === 'AWAITING_FINAL' && currentOrder.value.payment_status !== 'FINAL_PENDING');
+      const canPayDeposit = computed(() => currentOrder.value && currentOrder.value.status === 'AWAITING_PAYMENT' && currentOrder.value.payment_status !== 'DEPOSIT_PENDING');
+      const canPayFinal = computed(() => currentOrder.value && currentOrder.value.status === 'SHIPPING_DUE' && currentOrder.value.payment_status !== 'FINAL_PENDING');
 
       const openPay = (stage) => {
         payStage.value = stage;
@@ -1418,7 +1625,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- messages ----------
+      // 消息
       const sendMessage = async () => {
         const body = msgDraft.value.trim();
         if (!body || !currentOrder.value) return;
@@ -1436,7 +1643,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- admin actions ----------
+      // 管理员
       const quoteForm = ref({ item_price: 0, domestic_shipping: 0, service_fee: 0, insurance: 0, intl_shipping: 0 });
 
       const saveQuote = async () => {
@@ -1448,7 +1655,7 @@
             service_fee: Number(quoteForm.value.service_fee || 0),
             insurance: Number(quoteForm.value.insurance || 0)
           };
-          if (currentOrder.value.status === 'NEW') patch.status = 'QUOTED';
+          if (currentOrder.value.status === 'NEW') patch.status = 'AWAITING_PAYMENT';
           const { error } = await sb.from('shop_orders').update(patch).eq('id', currentOrder.value.id);
           if (error) throw error;
           Object.assign(currentOrder.value, patch);
@@ -1460,7 +1667,7 @@
       const saveIntlShipping = async () => {
         submitting.value = true;
         try {
-          const patch = { intl_shipping: Number(quoteForm.value.intl_shipping || 0), status: 'AWAITING_FINAL', payment_status: 'UNPAID' };
+          const patch = { intl_shipping: Number(quoteForm.value.intl_shipping || 0), status: 'SHIPPING_DUE', payment_status: 'UNPAID' };
           const { error } = await sb.from('shop_orders').update(patch).eq('id', currentOrder.value.id);
           if (error) throw error;
           Object.assign(currentOrder.value, patch);
@@ -1533,7 +1740,7 @@
             if (p.stage === 'deposit') {
               await sb.from('shop_orders').update({ status: 'PURCHASING', payment_status: 'DEPOSIT_PAID' }).eq('id', p.order_id);
             } else {
-              await sb.from('shop_orders').update({ status: 'FINAL_PAID', payment_status: 'FINAL_PAID' }).eq('id', p.order_id);
+              await sb.from('shop_orders').update({ status: 'SHIPPING_DUE', payment_status: 'FINAL_PAID' }).eq('id', p.order_id);
             }
           } else {
             await sb.from('shop_orders').update({ payment_status: 'UNPAID' }).eq('id', p.order_id);
@@ -1544,7 +1751,7 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- addresses ----------
+      // 地址
       const showAddressForm = ref(false);
       const addr = ref({ receiver: '', phone: '', country: '', province: '', city: '', address1: '', address2: '', zip: '', is_default: false });
 
@@ -1589,7 +1796,7 @@
         } catch (e) { showBanner('Delete failed: ' + (e.message || '')); }
       };
 
-      // ---------- settings ----------
+      // 设置
       const loadSettings = async () => {
         try {
           const { data } = await sb.from('shop_settings').select('*').eq('id', 1).maybeSingle();
@@ -1619,13 +1826,15 @@
         finally { submitting.value = false; }
       };
 
-      // ---------- admin tabs ----------
+      // 管理标签
       const adminFilter = ref('ALL');
       const adminTabs = [
-        { key: 'ALL', label: 'All' }, { key: 'NEW', label: 'Submitted' }, { key: 'QUOTED', label: 'Quoted' },
-        { key: 'AWAITING_DEPOSIT', label: 'Awaiting deposit' }, { key: 'PURCHASING', label: 'Purchasing' },
-        { key: 'PURCHASED', label: 'Purchased' }, { key: 'AWAITING_FINAL', label: 'Awaiting shipping' },
-        { key: 'FINAL_PAID', label: 'Ready to ship' }, { key: 'SHIPPED', label: 'Shipped' }
+        { key: 'ALL', en: 'All', zh: '全部' },
+        { key: 'NEW', en: 'Pending Quote', zh: '待报价' },
+        { key: 'AWAITING_PAYMENT', en: 'Awaiting Payment', zh: '待付货款' },
+        { key: 'PURCHASING', en: 'Purchasing', zh: '采购中' },
+        { key: 'SHIPPING_DUE', en: 'Shipping Due', zh: '待付国际运费' },
+        { key: 'SHIPPED', en: 'Shipped', zh: '已发货' }
       ];
       const adminOrders = computed(() => {
         const list = adminOrdersAll.value;
@@ -1634,7 +1843,7 @@
       });
       const adminCount = (k) => k === 'ALL' ? adminOrdersAll.value.length : adminOrdersAll.value.filter(o => o.status === k).length;
 
-      // ---------- lifecycle ----------
+      // 生命周期
       onMounted(async () => {
         const tg = window.Telegram && window.Telegram.WebApp;
         if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
@@ -1646,6 +1855,7 @@
           await ensureProfile(); await checkAdmin(); await loadOrders(); await loadAddresses();
         }
         onHash();
+        startObserver();
         window.addEventListener('hashchange', onHash);
         document.addEventListener('click', onDocClick);
         sb.auth.onAuthStateChange(async (_e, s) => {
@@ -1655,18 +1865,28 @@
         });
       });
 
+      function onDocClick(e) {
+        if (mobileMenu.value && !e.target.closest('header')) mobileMenu.value = false;
+        if (supportOpen.value && !e.target.closest('.support-widget')) supportOpen.value = false;
+      }
+
       onUnmounted(() => {
         window.removeEventListener('hashchange', onHash);
         document.removeEventListener('click', onDocClick);
         clearTimeout(bannerTimer);
+        if (observer) observer.disconnect();
       });
 
+      watch(isAdmin, (v) => { if (!v && lang.value === 'zh') { lang.value = 'en'; localStorage.setItem('sinoprime_lang', 'en'); } });
+
       return {
-        route, session, isAdmin, banner, submitting, loading, loadingOrder, preview, mobileMenu,
-        toggleMobileMenu,
+        route, session, isAdmin, banner, submitting, loading, loadingOrder, preview,
+        mobileMenu, toggleMobileMenu, toggleLang, lang,
+        steps, openStep, toggleStep,
+        telegramHref, whatsappHref, supportOpen, toggleSupport,
         orders, adminOrders, adminOrdersAll, adminFilter, adminTabs, adminCount,
         currentOrder, messages, msgDraft, addresses, pendingPayments,
-        settings, settingsForm, supportHref,
+        settings, settingsForm,
         authTab, authLoading, auth, submitAuth, signOut,
         profileEmail, profileForm, saveProfile,
         money, fmtDate, shortUrl, statusMeta, depositOf, totalOf, paymentHint,
@@ -1676,7 +1896,7 @@
         downloadTemplate, onBulkFile, validateRow, removeBulkRow, submitBulk,
         selectedIds, isSelectable, allSelected, toggleSelectAll, deleteSelected,
         editModal, editForm, openEdit, onEditFiles, saveEditedOrder,
-        acceptQuote, confirmReceived, cancelOrder,
+        cancelOrder,
         payModal, payStage, payAmount, payForm, payMethods, canPayDeposit, canPayFinal,
         openPay, onProofFile, submitPayment,
         sendMessage, quoteForm, saveQuote, saveIntlShipping, setStatus,
