@@ -18,6 +18,17 @@
 | 注册 | 邮箱 + 密码，**开启邮箱验证**（接受默认限流） |
 | 管理员 | 通过 `shop_admins` 表指定，不在前端写死 |
 
+## v3 新增（导航 / 批量操作 / 批量下单）
+
+| 功能 | 说明 |
+|---|---|
+| 导航重构 | 移除顶部 "New Order"；手机端汉堡菜单（Orders / Addresses / Settings / Admin / Sign out），点击空白收起；Admin 仅管理员可见 |
+| 订单批量删除 | 勾选框 + Select All + Delete Selected；仅 NEW / CANCELLED 可勾选；二次确认 |
+| 单条订单编辑 | 仅 NEW 状态可编辑（链接、数量、规格、备注、截图增删） |
+| 批量下单（卡片） | 手机端折叠卡片，逐条添加，一次性提交多单 |
+| Excel/CSV 批量导入 | ExcelJS 生成双 Sheet 模板（Order_Form + Instructions），上传后解析、校验、行内编辑、批量提交 |
+| 客服气泡 | 后台可开关、自定义文字与任意链接 |
+
 ---
 
 ## 1. 角色
