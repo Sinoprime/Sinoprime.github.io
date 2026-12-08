@@ -1,0 +1,23 @@
+# robots.txt for https://sinoprime.github.io
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /settings
+Disallow: /checkout
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /settings
+Disallow: /checkout
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /settings
+Disallow: /checkout
+
+Sitemap: https://sinoprime.github.io/sitemap.xml
