@@ -3,16 +3,119 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Sinoprime — China Shopping Agent</title>
+<title>Sinoprime | China Purchasing &amp; Taobao / 1688 Agent</title>
+<meta name="description" content="Buy directly from Taobao, 1688, Tmall, and JD with Sinoprime. Enjoy professional quality inspection, parcel consolidation, and worldwide delivery." />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<link rel="canonical" href="https://www.sinoprime.com/" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content="Sinoprime" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Sinoprime | China Purchasing &amp; Taobao / 1688 Agent" />
+<meta property="og:description" content="Buy directly from Taobao, 1688, Tmall, and JD with Sinoprime. Professional quality inspection, parcel consolidation, and worldwide delivery." />
+<meta property="og:url" content="https://www.sinoprime.com/" />
+<meta property="og:image" content="https://www.sinoprime.com/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Sinoprime China purchasing and logistics agent" />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Sinoprime | China Purchasing &amp; Taobao / 1688 Agent" />
+<meta name="twitter:description" content="Buy directly from Taobao, 1688, Tmall, and JD with Sinoprime. Quality inspection, parcel consolidation, worldwide delivery." />
+<meta name="twitter:image" content="https://www.sinoprime.com/og-image.png" />
+<meta name="theme-color" content="#f6f7f9" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.tailwindcss.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.sinoprime.com/#organization",
+      "name": "Sinoprime",
+      "url": "https://www.sinoprime.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.sinoprime.com/og-image.png"
+      },
+      "description": "Sinoprime is a professional China purchasing and logistics agent helping international shoppers buy from Taobao, 1688, Tmall, JD, Pinduoduo, Weidian and Xianyu.",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/your_handle",
+        "availableLanguage": ["English", "Chinese"]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.sinoprime.com/#website",
+      "url": "https://www.sinoprime.com/",
+      "name": "Sinoprime",
+      "publisher": { "@id": "https://www.sinoprime.com/#organization" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://www.sinoprime.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Sinoprime and how does your China purchasing agent service work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sinoprime is a professional China purchasing and logistics agent that helps international shoppers buy products from Chinese e-commerce platforms. Simply submit the product links you want to buy, and our team will handle purchasing, quality inspection, warehouse storage, parcel consolidation, and international delivery to your destination."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Chinese shopping platforms can I buy from through Sinoprime?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can purchase items from major Chinese e-commerce platforms and independent sellers, including Taobao, 1688, Tmall, JD.com, Pinduoduo, Weidian, Yupoo, and Xianyu. Simply paste the item URL or share the seller details, and our agents will handle the purchase upon your instruction."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I buy from Taobao or 1688 without a Chinese bank account, Alipay, or WeChat Pay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You do not need a Chinese bank card, Alipay, or WeChat Pay account. Sinoprime acts as your local purchasing agent in China—you can checkout using international payment options or cryptocurrency in your preferred settlement currency, and we pay the Chinese sellers directly on your behalf."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you offer quality inspection before international shipping?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every item arriving at our China warehouse undergoes a basic quality inspection to verify color, size, quantity, and obvious defects, with clear inspection photos provided to you before international dispatch."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I combine orders from different Chinese sellers and ship worldwide?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Our parcel consolidation service allows you to store items from multiple sellers at our warehouse and combine them into a single international shipment to North America, Europe, Japan, the United Kingdom, Australia, Southeast Asia, and many other countries worldwide, helping you reduce overall shipping costs."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
@@ -29,6 +132,9 @@
   .step-arrow.open { transform: rotate(180deg); }
   .fade-enter-active, .fade-leave-active { transition: opacity .18s ease, transform .18s ease; }
   .fade-enter-from, .fade-leave-to { opacity:0; transform: translateY(6px); }
+  summary::-webkit-details-marker { display: none; }
+  summary { list-style: none; }
+  .group[open] .step-arrow { transform: rotate(180deg); }
 </style>
 </head>
 <body>
@@ -85,15 +191,17 @@
     <!-- ================= HOME ================= -->
     <section v-if="route.path === '/home'">
       <div class="text-center py-10">
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Buy anything from China</h1>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Your Trusted China Purchasing &amp; Logistics Agent</h1>
         <p class="text-gray-500 mt-3 max-w-xl mx-auto">
-          Paste a product link from Taobao, 1688, Weidian or Xianyu. We purchase it for you,
-          inspect it, and ship it worldwide.
+          Buy from Taobao, 1688, Tmall, JD.com and Xianyu with Sinoprime. We purchase your items,
+          inspect them, consolidate parcels, and ship worldwide.
         </p>
         <div class="mt-6 flex justify-center">
           <a href="#/new-order" class="btn px-6 py-3 bg-amber-400 text-gray-900">Start an order</a>
         </div>
       </div>
+
+      <h2 class="text-2xl font-extrabold text-gray-900 text-center mb-4">How Sinoprime Works</h2>
 
       <!-- 1-2-3 手风琴卡片 -->
       <div class="grid sm:grid-cols-3 gap-4 items-start">
@@ -166,10 +274,59 @@
           <span class="text-lg">💬</span><span>Customer Support</span>
         </button>
       </div>
+
+      <!-- FAQ（静态 HTML，便于搜索引擎直接抓取） -->
+      <section class="mt-16 mb-4 max-w-3xl mx-auto" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="text-2xl font-extrabold text-gray-900 text-center mb-2">Frequently Asked Questions</h2>
+        <p class="text-sm text-gray-500 text-center mb-6">Everything you need to know about ordering from China with Sinoprime.</p>
+        <div class="space-y-2">
+          <details class="card p-4 group">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold text-sm text-gray-900 pr-4">What is Sinoprime and how does your China purchasing agent service work?</h3>
+              <span class="step-arrow text-gray-400 group-open:rotate-180">▾</span>
+            </summary>
+            <p class="pt-3 mt-3 border-t text-sm text-gray-600 leading-relaxed">Sinoprime is a professional China purchasing and logistics agent that helps international shoppers buy products from Chinese e-commerce platforms. Simply submit the product links you want to buy, and our team will handle purchasing, quality inspection, warehouse storage, parcel consolidation, and international delivery to your destination.</p>
+          </details>
+
+          <details class="card p-4 group">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold text-sm text-gray-900 pr-4">Which Chinese shopping platforms can I buy from through Sinoprime?</h3>
+              <span class="step-arrow text-gray-400 group-open:rotate-180">▾</span>
+            </summary>
+            <p class="pt-3 mt-3 border-t text-sm text-gray-600 leading-relaxed">You can purchase items from major Chinese e-commerce platforms and independent sellers, including Taobao, 1688, Tmall, JD.com, Pinduoduo, Weidian, Yupoo, and Xianyu. Simply paste the item URL or share the seller details, and our agents will handle the purchase upon your instruction.</p>
+          </details>
+
+          <details class="card p-4 group">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold text-sm text-gray-900 pr-4">Can I buy from Taobao or 1688 without a Chinese bank account, Alipay, or WeChat Pay?</h3>
+              <span class="step-arrow text-gray-400 group-open:rotate-180">▾</span>
+            </summary>
+            <p class="pt-3 mt-3 border-t text-sm text-gray-600 leading-relaxed">Yes. You do not need a Chinese bank card, Alipay, or WeChat Pay account. Sinoprime acts as your local purchasing agent in China—you can checkout using international payment options or cryptocurrency in your preferred settlement currency, and we pay the Chinese sellers directly on your behalf.</p>
+          </details>
+
+          <details class="card p-4 group">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold text-sm text-gray-900 pr-4">Do you offer quality inspection before international shipping?</h3>
+              <span class="step-arrow text-gray-400 group-open:rotate-180">▾</span>
+            </summary>
+            <p class="pt-3 mt-3 border-t text-sm text-gray-600 leading-relaxed">Yes. Every item arriving at our China warehouse undergoes a basic quality inspection to verify color, size, quantity, and obvious defects, with clear inspection photos provided to you before international dispatch.</p>
+          </details>
+
+          <details class="card p-4 group">
+            <summary class="flex items-center justify-between cursor-pointer list-none">
+              <h3 class="font-semibold text-sm text-gray-900 pr-4">Can I combine orders from different Chinese sellers and ship worldwide?</h3>
+              <span class="step-arrow text-gray-400 group-open:rotate-180">▾</span>
+            </summary>
+            <p class="pt-3 mt-3 border-t text-sm text-gray-600 leading-relaxed">Yes. Our parcel consolidation service allows you to store items from multiple sellers at our warehouse and combine them into a single international shipment to North America, Europe, Japan, the United Kingdom, Australia, Southeast Asia, and many other countries worldwide, helping you reduce overall shipping costs.</p>
+          </details>
+        </div>
+      </section>
+    </section>
     </section>
 
     <!-- ================= LOGIN ================= -->
     <section v-else-if="route.path === '/login'" class="max-w-sm mx-auto">
+      <h1 class="sr-only">Sign in to Sinoprime China purchasing agent</h1>
       <div class="card p-6">
         <div class="flex gap-2 mb-5">
           <button @click="authTab = 'signin'"
@@ -197,7 +354,7 @@
     <!-- ================= NEW ORDER ================= -->
     <section v-else-if="route.path === '/new-order'">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-lg">New order</h2>
+        <h1 class="font-bold text-lg">New order</h1>
         <div class="flex bg-gray-100 rounded-xl p-1 text-xs font-semibold">
           <button @click="orderMode = 'single'"
                   :class="['px-3 py-1.5 rounded-lg', orderMode === 'single' ? 'bg-white shadow-sm' : 'text-gray-500']">Single</button>
@@ -329,7 +486,7 @@
     <!-- ================= ORDERS LIST ================= -->
     <section v-else-if="route.path === '/orders'">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-lg">My orders</h2>
+        <h1 class="font-bold text-lg">My orders</h1>
         <a href="#/new-order" class="btn px-4 py-2 bg-amber-400 text-gray-900 text-sm">+ New order</a>
       </div>
 
@@ -362,7 +519,7 @@
               <p class="text-xs text-gray-400">{{ fmtDate(o.created_at) }}</p>
             </div>
             <div class="text-right shrink-0">
-              <p class="font-bold">${{ money(totalOf(o)) }}</p>
+              <p class="font-bold">{{ price(totalOf(o)) }}</p>
               <div class="flex gap-2 justify-end mt-1">
                 <button v-if="o.status === 'NEW'" @click="openEdit(o)" class="text-xs text-blue-600">Edit</button>
                 <a :href="'#/orders/' + o.id" class="text-xs text-gray-500">View</a>
@@ -379,6 +536,7 @@
       <div v-else-if="!currentOrder" class="card p-10 text-center text-gray-400 text-sm">Order not found.</div>
 
       <template v-else>
+        <h1 class="sr-only">Order details</h1>
         <div class="flex items-center justify-between mb-3">
           <a href="#/orders" class="text-sm text-gray-500">&larr; Back</a>
           <span class="chip" :class="statusMeta(currentOrder.status).cls">{{ statusMeta(currentOrder.status).en }}</span>
@@ -390,6 +548,8 @@
           <a :href="currentOrder.product_url" target="_blank" rel="noopener" class="text-xs text-blue-600 underline break-all">{{ currentOrder.product_url }}</a>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
             <img v-for="(img, i) in (currentOrder.product_images || [])" :key="i" :src="img"
+                 :alt="'Product screenshot ' + (i + 1) + ' for ' + (currentOrder.product_title || 'China purchasing order')"
+                 loading="lazy" decoding="async"
                  class="w-full h-24 object-cover rounded-lg border cursor-pointer" @click="preview = img" />
           </div>
           <div v-if="currentOrder.variant || currentOrder.note" class="mt-3 text-xs text-gray-600 space-y-1">
@@ -403,19 +563,19 @@
         <div class="card p-5 mb-4">
           <h3 class="font-bold text-sm mb-3">Cost breakdown</h3>
           <div class="text-sm space-y-1.5">
-            <div class="flex justify-between"><span class="text-gray-500">Item price</span><span>${{ money(currentOrder.item_price) }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Domestic shipping</span><span>${{ money(currentOrder.domestic_shipping) }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Service fee</span><span>${{ money(currentOrder.service_fee) }}</span></div>
-            <div class="flex justify-between" v-if="Number(currentOrder.insurance) > 0"><span class="text-gray-500">Insurance</span><span>${{ money(currentOrder.insurance) }}</span></div>
-            <div class="flex justify-between font-semibold border-t pt-1.5 mt-1.5"><span>Deposit</span><span>${{ money(depositOf(currentOrder)) }}</span></div>
-            <div class="flex justify-between"><span class="text-gray-500">Int'l shipping</span><span>${{ money(currentOrder.intl_shipping) }}</span></div>
-            <div class="flex justify-between font-bold text-base border-t pt-1.5 mt-1.5"><span>Total</span><span>${{ money(totalOf(currentOrder)) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Item price</span><span>{{ price(currentOrder.item_price) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Domestic shipping</span><span>{{ price(currentOrder.domestic_shipping) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Service fee</span><span>{{ price(currentOrder.service_fee) }}</span></div>
+            <div class="flex justify-between" v-if="Number(currentOrder.insurance) > 0"><span class="text-gray-500">Insurance</span><span>{{ price(currentOrder.insurance) }}</span></div>
+            <div class="flex justify-between font-semibold border-t pt-1.5 mt-1.5"><span>Deposit</span><span>{{ price(depositOf(currentOrder)) }}</span></div>
+            <div class="flex justify-between"><span class="text-gray-500">Int'l shipping</span><span>{{ price(currentOrder.intl_shipping) }}</span></div>
+            <div class="flex justify-between font-bold text-base border-t pt-1.5 mt-1.5"><span>Total</span><span>{{ price(totalOf(currentOrder)) }}</span></div>
           </div>
           <p class="text-xs mt-3" :class="paymentHint(currentOrder).cls">{{ paymentHint(currentOrder).text }}</p>
 
           <div v-if="!isAdmin" class="mt-4 flex flex-wrap gap-2">
-            <button v-if="canPayDeposit" @click="openPay('deposit')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay deposit ${{ money(depositOf(currentOrder)) }}</button>
-            <button v-if="canPayFinal" @click="openPay('final')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay int'l shipping ${{ money(currentOrder.intl_shipping) }}</button>
+            <button v-if="canPayDeposit" @click="openPay('deposit')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay deposit {{ price(depositOf(currentOrder)) }}</button>
+            <button v-if="canPayFinal" @click="openPay('final')" class="btn px-4 py-2 bg-green-600 text-white text-sm">Pay int'l shipping {{ price(currentOrder.intl_shipping) }}</button>
             <button v-if="['NEW','AWAITING_PAYMENT'].includes(currentOrder.status)" @click="cancelOrder" class="btn px-4 py-2 bg-gray-100 text-red-600 text-sm">Cancel</button>
           </div>
         </div>
@@ -449,7 +609,7 @@
     <!-- ================= ADDRESSES ================= -->
     <section v-else-if="route.path === '/addresses'">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-lg">Addresses</h2>
+        <h1 class="font-bold text-lg">Addresses</h1>
         <button @click="showAddressForm = !showAddressForm" class="btn px-4 py-2 bg-amber-400 text-gray-900 text-sm">
           {{ showAddressForm ? 'Close' : '+ Add address' }}</button>
       </div>
@@ -487,7 +647,7 @@
 
     <!-- ================= SETTINGS ================= -->
     <section v-else-if="route.path === '/settings'">
-      <h2 class="font-bold text-lg mb-4">Settings</h2>
+      <h1 class="font-bold text-lg mb-4">Settings</h1>
       <div class="card p-5 max-w-xl space-y-3">
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
@@ -496,6 +656,23 @@
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">Display name</label>
           <input v-model="profileForm.display_name" class="w-full border rounded-xl px-3 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Default Settlement Currency</label>
+          <select v-model="profileForm.currency" @change="onCurrencyChange"
+                  class="w-full border rounded-xl px-3 py-2.5 text-sm">
+            <option value="USD">USD — US Dollar</option>
+            <option value="JPY">JPY — Japanese Yen</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="CNY">CNY — Chinese Yuan</option>
+            <option value="GBP">GBP — British Pound</option>
+          </select>
+          <p class="text-[11px] text-gray-400 mt-1">Prices across the site are converted with live rates (updated every 6 hours).</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Current password</label>
+          <input v-model="profileForm.current_password" type="password" placeholder="Required when changing password"
+                 class="w-full border rounded-xl px-3 py-2.5 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-600 mb-1">New password (optional)</label>
@@ -510,7 +687,7 @@
     <!-- ================= ADMIN ================= -->
     <section v-else-if="route.path === '/admin/orders'">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="font-bold text-lg">Order queue</h2>
+        <h1 class="font-bold text-lg">Order queue</h1>
         <div class="flex gap-2">
           <a href="#/admin/payments" class="btn px-3 py-2 bg-gray-900 text-white text-sm">Payments</a>
           <a href="#/admin/settings" class="btn px-3 py-2 bg-gray-100 text-gray-700 text-sm">Settings</a>
@@ -534,7 +711,7 @@
             <p class="text-sm font-medium truncate mt-1">{{ o.product_title || o.product_url }}</p>
             <p class="text-xs text-gray-400">{{ o.profile_email }}</p>
           </div>
-          <p class="font-bold shrink-0">${{ money(totalOf(o)) }}</p>
+          <p class="font-bold shrink-0">{{ price(totalOf(o)) }}</p>
         </a>
         <p v-if="!adminOrders.length" class="card p-8 text-center text-gray-400 text-sm">Nothing here.</p>
       </div>
@@ -543,6 +720,7 @@
     <section v-else-if="route.path.startsWith('/admin/orders/')">
       <div v-if="!currentOrder" class="text-center text-gray-400 py-10 text-sm">Loading…</div>
       <template v-else>
+        <h1 class="sr-only">Admin order detail</h1>
         <div class="flex items-center justify-between mb-3">
           <a href="#/admin/orders" class="text-sm text-gray-500">&larr; Queue</a>
           <span class="chip" :class="statusMeta(currentOrder.status).cls">{{ lang === 'zh' ? statusMeta(currentOrder.status).zh : statusMeta(currentOrder.status).en }}</span>
@@ -568,12 +746,17 @@
             <label class="block"><span class="text-xs text-gray-500">Domestic shipping</span>
               <input v-model.number="quoteForm.domestic_shipping" type="number" step="0.01" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
             <label class="block"><span class="text-xs text-gray-500">Service fee</span>
-              <input v-model.number="quoteForm.service_fee" type="number" step="0.01" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+              <input v-model.number="quoteForm.service_fee" type="number" step="0.01" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" />
+              <span class="text-[11px] text-gray-400">Min fee: ¥{{ settings.min_service_fee_cny || 50 }} ≈ {{ price(minFeeUsd) }}</span>
+            </label>
+            <div class="flex items-end">
+              <button @click="autoServiceFee" class="btn w-full py-2 bg-gray-100 text-gray-700 text-xs">Auto-calculate</button>
+            </div>
             <label class="block"><span class="text-xs text-gray-500">Insurance</span>
               <input v-model.number="quoteForm.insurance" type="number" step="0.01" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
           </div>
           <div class="flex items-center justify-between mt-3">
-            <p class="text-sm font-bold">Deposit: ${{ money(depositOf(quoteForm)) }}</p>
+            <p class="text-sm font-bold">Deposit: {{ price(depositOf(quoteForm)) }}</p>
             <button @click="saveQuote" :disabled="submitting" class="btn px-4 py-2 bg-gray-900 text-white text-sm">
               {{ currentOrder.status === 'NEW' ? 'Send quote' : 'Update quote' }}</button>
           </div>
@@ -616,7 +799,7 @@
 
     <section v-else-if="route.path === '/admin/payments'">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-lg">Payments to verify</h2>
+        <h1 class="font-bold text-lg">Payments to verify</h1>
         <a href="#/admin/orders" class="text-sm text-gray-500">Orders &rarr;</a>
       </div>
       <div class="space-y-3">
@@ -624,7 +807,7 @@
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-xs font-mono text-gray-400">{{ p.order_no || ('#' + p.order_id) }}</p>
-              <p class="font-bold">${{ money(p.amount) }} <span class="text-xs font-normal text-gray-500">· {{ p.stage }}</span></p>
+              <p class="font-bold">{{ price(p.amount) }} <span class="text-xs font-normal text-gray-500">· {{ p.stage }}</span></p>
               <p class="text-xs text-gray-500 truncate">{{ p.method }} · ref: {{ p.reference || '—' }}</p>
             </div>
             <div class="flex gap-2 shrink-0">
@@ -640,23 +823,64 @@
 
     <section v-else-if="route.path === '/admin/settings'">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="font-bold text-lg">Store settings</h2>
+        <h1 class="font-bold text-lg">Store settings</h1>
         <a href="#/admin/orders" class="text-sm text-gray-500">Orders &rarr;</a>
       </div>
       <div class="card p-5 max-w-xl">
         <div class="space-y-3 text-sm">
-          <label class="block"><span class="text-xs text-gray-500">Service fee — fixed (USD)</span>
-            <input v-model.number="settingsForm.service_fee_fixed" type="number" step="0.5" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+          <label class="block"><span class="text-xs text-gray-500">Minimum Service Fee — CNY</span>
+            <input v-model.number="settingsForm.min_service_fee_cny" type="number" step="1"
+                   class="w-full border rounded-xl px-3 py-2 text-sm mt-1" />
+            <span class="text-[11px] text-gray-400">Applied when the percentage fee is lower. Default 50 CNY.</span></label>
           <label class="block"><span class="text-xs text-gray-500">Service fee — percent (%)</span>
-            <input v-model.number="settingsForm.service_fee_percent" type="number" step="0.5" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-          <label class="block"><span class="text-xs text-gray-500">USDT TRC20 address</span>
-            <input v-model="settingsForm.usdt_address" class="w-full border rounded-xl px-3 py-2 text-sm mt-1 font-mono" /></label>
-          <label class="block"><span class="text-xs text-gray-500">PayPal link</span>
-            <input v-model="settingsForm.paypal_link" placeholder="https://paypal.me/..." class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-          <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
-            <input v-model="settingsForm.support_telegram" placeholder="@your_handle" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
-          <label class="block"><span class="text-xs text-gray-500">WhatsApp link (optional)</span>
-            <input v-model="settingsForm.support_url" placeholder="https://wa.me/8613800000000" class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <input v-model.number="settingsForm.service_fee_percent" type="number" step="0.5"
+                   class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+
+          <div class="border-t pt-3">
+            <p class="text-xs font-bold text-gray-700 mb-2">PayPal</p>
+            <label class="block"><span class="text-xs text-gray-500">PayPal link</span>
+              <input v-model="settingsForm.paypal_link" placeholder="https://paypal.me/..."
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <label class="block"><span class="text-xs text-gray-500">PayPal fee rate (%)</span>
+                <input v-model.number="settingsForm.paypal_fee_rate" type="number" step="0.1"
+                       class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+              <label class="block"><span class="text-xs text-gray-500">PayPal fixed fee (USD)</span>
+                <input v-model.number="settingsForm.paypal_fee_fixed" type="number" step="0.01"
+                       class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            </div>
+          </div>
+
+          <div class="border-t pt-3">
+            <p class="text-xs font-bold text-gray-700 mb-2">USDT</p>
+            <label class="block"><span class="text-xs text-gray-500">USDT TRC20 address</span>
+              <input v-model="settingsForm.usdt_address" class="w-full border rounded-xl px-3 py-2 text-sm mt-1 font-mono" /></label>
+            <label class="block mt-2"><span class="text-xs text-gray-500">USDT TRC20 channel fee (USD)</span>
+              <input v-model.number="settingsForm.usdt_fee" type="number" step="0.01"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+          </div>
+
+          <div class="border-t pt-3">
+            <p class="text-xs font-bold text-gray-700 mb-2">Zero-fee internal transfer UIDs</p>
+            <label class="block"><span class="text-xs text-gray-500">Binance UID (optional)</span>
+              <input v-model="settingsForm.binance_uid" placeholder="e.g. 123456789"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1 font-mono" />
+              <span class="text-[11px] text-gray-400">Leave empty to hide this option at checkout.</span></label>
+            <label class="block mt-2"><span class="text-xs text-gray-500">OKX UID (optional)</span>
+              <input v-model="settingsForm.okx_uid" placeholder="e.g. 987654321"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1 font-mono" />
+              <span class="text-[11px] text-gray-400">Leave empty to hide this option at checkout.</span></label>
+          </div>
+
+          <div class="border-t pt-3">
+            <p class="text-xs font-bold text-gray-700 mb-2">Support</p>
+            <label class="block"><span class="text-xs text-gray-500">Support Telegram</span>
+              <input v-model="settingsForm.support_telegram" placeholder="@your_handle"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+            <label class="block mt-2"><span class="text-xs text-gray-500">WhatsApp link (optional)</span>
+              <input v-model="settingsForm.support_url" placeholder="https://wa.me/8613800000000"
+                     class="w-full border rounded-xl px-3 py-2 text-sm mt-1" /></label>
+          </div>
 
           <div class="border-t pt-3 mt-1 space-y-3">
             <p class="text-xs font-bold text-gray-700">Homepage quick support button</p>
@@ -676,36 +900,92 @@
     </section>
   </main>
 
+  <footer class="border-t bg-white">
+    <div class="max-w-5xl mx-auto px-4 py-6 text-center text-[11px] text-gray-400 leading-relaxed">
+      © 2026 Sinoprime. All rights reserved. | Sinoprime acts solely as a purchasing and logistics agent
+      upon your instruction, and may fulfill orders directly or through authorized sourcing partners.
+    </div>
+  </footer>
+
   <!-- ============ modals ============ -->
   <div v-if="payModal" class="fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-5">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
         <h3 class="font-bold">Pay {{ payStage === 'deposit' ? 'deposit' : 'shipping' }}</h3>
         <button @click="payModal = false" class="text-gray-400 text-xl">&times;</button>
       </div>
-      <p class="text-2xl font-extrabold mb-4">${{ money(payAmount) }}</p>
+
+      <p class="text-2xl font-extrabold">{{ price(payBreakdown.total) }}</p>
+      <p class="text-xs text-gray-500 mb-4">Total to Pay</p>
+
       <div class="space-y-2 mb-4">
-        <label v-for="m in payMethods" :key="m.key" class="flex items-center gap-2 border rounded-xl px-3 py-2.5 text-sm cursor-pointer"
+        <label v-for="m in payMethods" :key="m.key"
+               class="flex items-center gap-2 border rounded-xl px-3 py-2.5 text-sm cursor-pointer"
                :class="payForm.method === m.key ? 'border-amber-500 bg-amber-50' : ''">
-          <input type="radio" :value="m.key" v-model="payForm.method" /><span class="font-medium">{{ m.label }}</span>
+          <input type="radio" :value="m.key" v-model="payForm.method" />
+          <span class="font-medium">{{ m.label }}</span>
+          <span v-if="m.badge" class="chip ml-auto" :class="m.badgeCls">{{ m.badge }}</span>
         </label>
       </div>
-      <div v-if="payForm.method === 'usdt'" class="bg-gray-50 rounded-xl p-3 text-xs mb-3">
-        <p class="font-semibold mb-1">Send USDT (TRC20) to:</p>
-        <p class="font-mono break-all">{{ settings.usdt_address || 'Address not configured' }}</p>
-        <p class="text-gray-500 mt-1">Then paste the transaction ID below.</p>
+
+      <!-- 账单明细 -->
+      <div class="bg-gray-50 rounded-xl p-3 text-xs space-y-1 mb-4">
+        <div class="flex justify-between"><span>Order Subtotal</span><span>{{ price(payBreakdown.subtotal) }}</span></div>
+        <div class="flex justify-between"><span>{{ feeLabel }}</span><span>{{ price(payBreakdown.fee) }}</span></div>
+        <div class="flex justify-between font-bold border-t pt-1 mt-1">
+          <span>Total to Pay</span><span class="text-green-700">{{ price(payBreakdown.total) }}</span>
+        </div>
       </div>
+
+      <!-- Binance UID -->
+      <div v-if="payForm.method === 'binance'" class="bg-gray-50 rounded-xl p-3 text-xs mb-3 space-y-1.5">
+        <p class="font-bold">⚡️ Instant &amp; 0 Fee via Binance Internal Transfer:</p>
+        <p>Open Binance App → Pay → Send → Select Binance ID (UID).</p>
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-semibold">{{ settings.binance_uid }}</span>
+          <button @click="copyText(settings.binance_uid)" class="text-blue-600 underline text-[11px]">Copy</button>
+        </div>
+        <p>Enter UID {{ settings.binance_uid }} and send the exact order total in USDT (0 gas fee, instant arrival).</p>
+        <p class="text-gray-500">Please ensure the received amount matches your order total. Include your Order ID in the note or send the payment screenshot to customer support.</p>
+      </div>
+
+      <!-- OKX UID -->
+      <div v-if="payForm.method === 'okx'" class="bg-gray-50 rounded-xl p-3 text-xs mb-3 space-y-1.5">
+        <p class="font-bold">⚡️ Instant &amp; 0 Fee via OKX Internal Transfer:</p>
+        <p>Open OKX App → Assets → Withdraw → Select USDT → Choose Internal (Free).</p>
+        <div class="flex items-center gap-2">
+          <span class="font-mono font-semibold">{{ settings.okx_uid }}</span>
+          <button @click="copyText(settings.okx_uid)" class="text-blue-600 underline text-[11px]">Copy</button>
+        </div>
+        <p>Select UID, enter {{ settings.okx_uid }}, and send the exact order total in USDT (0 gas fee, instant arrival).</p>
+        <p class="text-gray-500">Please ensure the received amount matches your order total. Include your Order ID in the note or send the payment screenshot to customer support.</p>
+      </div>
+
+      <!-- USDT TRC20 -->
+      <div v-if="payForm.method === 'usdt'" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs mb-3 space-y-1.5">
+        <p class="font-bold text-amber-800">⚠️ Important USDT (TRC20) Transfer Instructions:</p>
+        <p><b>Network Selection:</b> Please select TRON (TRC20) network <b>ONLY</b>. Sending via ERC20, BEP20, or any other network will result in permanent loss of funds.</p>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-mono break-all">{{ settings.usdt_address || 'Address not configured' }}</span>
+          <button @click="copyText(settings.usdt_address)" class="text-blue-600 underline text-[11px] shrink-0">Copy Address</button>
+        </div>
+        <p><b>Fee &amp; Exact Amount:</b> Exchanges typically deduct ~1–1.5 USDT as a network withdrawal fee from your transfer amount. A network processing fee is already included in your total above—please transfer the exact Total to Pay shown so that our net received amount covers your order subtotal. (Tip: Use Binance UID or OKX UID above for 0% fee!)</p>
+        <p><b>Confirmation:</b> After sending, please enter your Transaction Hash (TxID) below, or include your Order ID in the memo and send a screenshot to customer support.</p>
+      </div>
+
+      <!-- PayPal -->
       <div v-if="payForm.method === 'paypal'" class="bg-gray-50 rounded-xl p-3 text-xs mb-3">
         <p class="font-semibold mb-1">Pay via PayPal:</p>
         <a v-if="settings.paypal_link" :href="settings.paypal_link" target="_blank" class="text-blue-600 underline">{{ settings.paypal_link }}</a>
-        <p v-else class="text-gray-500">Not configured.</p>
-        <p class="text-gray-500 mt-1">After paying, paste your transaction ID below.</p>
+        <p v-else class="text-gray-500">PayPal link is not configured. Please contact support.</p>
+        <p class="text-gray-500 mt-1">After paying, paste your PayPal transaction ID below.</p>
       </div>
+
       <div class="space-y-2">
-        <input v-model="payForm.reference" :placeholder="payForm.method === 'uid' ? 'Exchange UID' : 'Transaction ID / TXID'"
+        <input v-model="payForm.reference" :placeholder="referencePlaceholder"
                class="w-full border rounded-xl px-3 py-2 text-sm" />
         <div v-if="payForm.method !== 'paypal'">
-          <label for="proofFile" class="inline-block cursor-pointer px-3 py-2 rounded-xl border text-xs">Upload proof</label>
+          <label for="proofFile" class="inline-block cursor-pointer px-3 py-2 rounded-xl border text-xs">Upload payment proof</label>
           <input id="proofFile" type="file" accept="image/*" class="hidden" style="display:none" @change="onProofFile" />
           <p v-if="payForm.file" class="text-xs text-green-600 mt-1">{{ payForm.file.name }}</p>
         </div>
@@ -752,7 +1032,8 @@
           <label class="block text-xs text-gray-500 mb-1">Screenshots</label>
           <div class="flex flex-wrap gap-2 mb-2">
             <div v-for="(img, i) in editForm.existingImages" :key="i" class="relative">
-              <img :src="img" class="w-16 h-16 object-cover rounded-lg border" />
+              <img :src="img" alt="Product screenshot attached to the order" loading="lazy" decoding="async"
+                   class="w-16 h-16 object-cover rounded-lg border" />
               <button @click="editForm.existingImages.splice(i, 1)"
                       class="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-5 h-5 text-xs leading-5">✕</button>
             </div>
@@ -770,7 +1051,7 @@
   </div>
 
   <div v-if="preview" @click="preview = null" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <img :src="preview" class="max-w-full max-h-full object-contain" />
+    <img :src="preview" alt="Enlarged product screenshot preview" class="max-w-full max-h-full object-contain" />
   </div>
 </div>
 
@@ -1002,6 +1283,59 @@
       ];
       const toggleStep = (i) => { openStep.value = openStep.value === i ? null : i; };
 
+      // FAQ（与 JSON-LD 文案一致）
+      const faqOpen = ref(null);
+      const toggleFaq = (i) => { faqOpen.value = faqOpen.value === i ? null : i; };
+      const faqs = [
+        { q: 'What is Sinoprime and how does your China purchasing agent service work?',
+          a: 'Sinoprime is a professional China purchasing and logistics agent that helps international shoppers buy products from Chinese e-commerce platforms. Simply submit the product links you want to buy, and our team will handle purchasing, quality inspection, warehouse storage, parcel consolidation, and international delivery to your destination.' },
+        { q: 'Which Chinese shopping platforms can I buy from through Sinoprime?',
+          a: 'You can purchase items from major Chinese e-commerce platforms and independent sellers, including Taobao, 1688, Tmall, JD.com, Pinduoduo, Weidian, Yupoo, and Xianyu. Simply paste the item URL or share the seller details, and our agents will handle the purchase upon your instruction.' },
+        { q: 'Can I buy from Taobao or 1688 without a Chinese bank account, Alipay, or WeChat Pay?',
+          a: 'Yes. You do not need a Chinese bank card, Alipay, or WeChat Pay account. Sinoprime acts as your local purchasing agent in China—you can checkout using international payment options or cryptocurrency in your preferred settlement currency, and we pay the Chinese sellers directly on your behalf.' },
+        { q: 'Do you offer quality inspection before international shipping?',
+          a: 'Yes. Every item arriving at our China warehouse undergoes a basic quality inspection to verify color, size, quantity, and obvious defects, with clear inspection photos provided to you before international dispatch.' },
+        { q: 'Can I combine orders from different Chinese sellers and ship worldwide?',
+          a: 'Yes. Our parcel consolidation service allows you to store items from multiple sellers at our warehouse and combine them into a single international shipment to North America, Europe, Japan, the United Kingdom, Australia, Southeast Asia, and many other countries worldwide, helping you reduce overall shipping costs.' }
+      ];
+
+      // ===== 页面级 SEO 元数据 =====
+      const SITE_URL = 'https://www.sinoprime.com';
+      const PAGE_META = {
+        '/home': { title: 'Sinoprime | China Purchasing & Taobao / 1688 Agent',
+                   desc: 'Buy directly from Taobao, 1688, Tmall, and JD with Sinoprime. Enjoy professional quality inspection, parcel consolidation, and worldwide delivery.' },
+        '/login': { title: 'Sign in | Sinoprime China Purchasing Agent',
+                    desc: 'Sign in to track your China purchasing orders, quotes, and shipments with Sinoprime.' },
+        '/new-order': { title: 'Start a China Purchasing Order | Sinoprime',
+                        desc: 'Submit Taobao, 1688, Tmall or Xianyu links and let Sinoprime purchase, inspect and ship your items worldwide.' },
+        '/orders': { title: 'My Orders | Sinoprime', desc: 'Private order dashboard.', noindex: true },
+        '/addresses': { title: 'My Addresses | Sinoprime', desc: 'Private address book.', noindex: true },
+        '/settings': { title: 'Account Settings | Sinoprime', desc: 'Private account settings.', noindex: true }
+      };
+
+      const setMetaTag = (selector, content) => {
+        const el = document.querySelector(selector);
+        if (el && content != null) el.setAttribute('content', content);
+      };
+
+      const updatePageMeta = (path) => {
+        const base = path.startsWith('/admin') ? { noindex: true, title: 'Admin | Sinoprime' }
+          : (PAGE_META[path] || { title: 'Sinoprime | China Purchasing & Taobao / 1688 Agent',
+                                  desc: 'Sinoprime helps you buy from Chinese platforms with quality inspection and worldwide shipping.' });
+        document.title = base.title;
+        if (base.desc) setMetaTag('meta[name="description"]', base.desc);
+        const robots = document.querySelector('meta[name="robots"]');
+        if (robots) robots.setAttribute('content', base.noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.setAttribute('content', base.title);
+        if (base.desc) {
+          setMetaTag('meta[property="og:description"]', base.desc);
+          setMetaTag('meta[name="twitter:description"]', base.desc);
+        }
+        const twTitle = document.querySelector('meta[name="twitter:title"]');
+        if (twTitle) twTitle.setAttribute('content', base.title);
+      };
+
       // 客服
       const telegramHref = computed(() => {
         const h = String((settings.value || {}).support_telegram || '').trim().replace(/^@/, '');
@@ -1032,11 +1366,54 @@
       const addresses = ref([]);
       const pendingPayments = ref([]);
       const settings = ref({
-        service_fee_fixed: 5, service_fee_percent: 5,
+        service_fee_percent: 5,
+        min_service_fee_cny: 50,
+        paypal_fee_rate: 4.4,
+        paypal_fee_fixed: 0.30,
+        usdt_fee: 1.50,
+        binance_uid: '',
+        okx_uid: '',
         usdt_address: '', paypal_link: '', support_telegram: '',
         support_enabled: true, support_label: 'Customer Support', support_url: ''
       });
       const settingsForm = ref({});
+
+      // ===== 结算货币与汇率 =====
+      const CURRENCY_SYMBOLS = { USD: '$', JPY: '¥', EUR: '€', CNY: '¥', GBP: '£' };
+      const FALLBACK_RATES = { USD: 1, CNY: 7.2, JPY: 150, EUR: 0.92, GBP: 0.79 };
+      const currency = ref(localStorage.getItem('sinoprime_currency') || 'USD');
+      const fxRates = ref(Object.assign({}, FALLBACK_RATES));
+      const FX_KEY = 'sinoprime_fx';
+      const FX_TTL = 6 * 3600 * 1000;
+
+      const loadFx = async (force) => {
+        try {
+          const cached = JSON.parse(localStorage.getItem(FX_KEY) || 'null');
+          if (!force && cached && Date.now() - cached.ts < FX_TTL) {
+            fxRates.value = Object.assign({}, FALLBACK_RATES, cached.rates);
+            return;
+          }
+          const res = await fetch('https://open.er-api.com/v6/latest/USD');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.rates) {
+            const rates = {};
+            Object.keys(FALLBACK_RATES).forEach(k => {
+              rates[k] = Number(data.rates[k]) || FALLBACK_RATES[k];
+            });
+            fxRates.value = rates;
+            localStorage.setItem(FX_KEY, JSON.stringify({ ts: Date.now(), rates }));
+          }
+        } catch (e) {
+          console.warn('FX fetch failed, using fallback rates', e);
+          fxRates.value = Object.assign({}, FALLBACK_RATES);
+        }
+      };
+
+      const fxRate = () => Number(fxRates.value[currency.value]) || 1;
+      const convert = (usd) => Number(usd || 0) * fxRate();
+      const money = (usd) => (CURRENCY_SYMBOLS[currency.value] || '') + convert(usd).toFixed(2);
+      const price = (usd) => money(usd);
 
       const showBanner = (text, type = 'error') => {
         banner.value = { text, type };
@@ -1051,6 +1428,7 @@
         supportOpen.value = false;
         window.scrollTo(0, 0);
         const p = route.value.path;
+        updatePageMeta(p);
         if (p.startsWith('/orders/') && p !== '/orders') loadOrder(p.split('/')[2]);
         if (p.startsWith('/admin/orders/')) loadOrder(p.split('/')[3]);
         if (p === '/admin/payments') loadPendingPayments();
@@ -1067,7 +1445,7 @@
       const authLoading = ref(false);
       const auth = ref({ email: '', password: '', msg: '', error: false });
       const profileEmail = ref('');
-      const profileForm = ref({ display_name: '', password: '' });
+      const profileForm = ref({ display_name: '', password: '', current_password: '', currency: 'USD' });
 
       const toggleMobileMenu = () => { mobileMenu.value = !mobileMenu.value; };
 
@@ -1128,7 +1506,10 @@
         try {
           const { data } = await sb.from('shop_profiles').select('*').eq('id', u.id).maybeSingle();
           if (!data) {
-            await sb.from('shop_profiles').insert({ id: u.id, email: u.email, display_name: (u.email || '').split('@')[0] });
+            await sb.from('shop_profiles').insert({ id: u.id, email: u.email, display_name: (u.email || '').split('@')[0], currency: 'USD' });
+          } else if (data.currency && CURRENCY_SYMBOLS[data.currency]) {
+            currency.value = data.currency;
+            localStorage.setItem('sinoprime_currency', data.currency);
           }
           profileEmail.value = u.email;
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -1150,25 +1531,54 @@
         const { data } = await sb.from('shop_profiles').select('*').eq('id', session.value.user.id).maybeSingle();
         profileForm.value.display_name = (data && data.display_name) || '';
         profileForm.value.password = '';
+        profileForm.value.current_password = '';
+        profileForm.value.currency = (data && data.currency) || 'USD';
+        currency.value = profileForm.value.currency;
+        localStorage.setItem('sinoprime_currency', currency.value);
+      };
+
+      const onCurrencyChange = () => {
+        currency.value = profileForm.value.currency || 'USD';
+        localStorage.setItem('sinoprime_currency', currency.value);
       };
 
       const saveProfile = async () => {
         submitting.value = true;
         try {
-          await sb.from('shop_profiles').update({ display_name: profileForm.value.display_name.trim() })
-            .eq('id', session.value.user.id);
           if (profileForm.value.password) {
-            const { error } = await sb.auth.updateUser({ password: profileForm.value.password });
-            if (error) throw error;
+            if (!profileForm.value.current_password) {
+              showBanner('Please enter your current password'); return;
+            }
+            if (profileForm.value.password.length < 6) {
+              showBanner('New password must be at least 6 characters'); return;
+            }
+            const { error: verifyErr } = await sb.auth.signInWithPassword({
+              email: session.value.user.email,
+              password: profileForm.value.current_password
+            });
+            if (verifyErr) {
+              showBanner('Current password is incorrect.');
+              return;
+            }
+            const { error: pwdErr } = await sb.auth.updateUser({ password: profileForm.value.password });
+            if (pwdErr) throw pwdErr;
           }
-          showBanner('Saved', 'success');
+
+          await sb.from('shop_profiles').update({
+            display_name: profileForm.value.display_name.trim(),
+            currency: profileForm.value.currency
+          }).eq('id', session.value.user.id);
+
+          currency.value = profileForm.value.currency;
+          localStorage.setItem('sinoprime_currency', currency.value);
           profileForm.value.password = '';
+          profileForm.value.current_password = '';
+          showBanner('Saved', 'success');
         } catch (e) { showBanner('Save failed: ' + (e.message || '')); }
         finally { submitting.value = false; }
       };
 
       // 工具
-      const money = (n) => Number(n || 0).toFixed(2);
       const fmtDate = (s) => {
         if (!s) return '';
         const d = new Date(s);
@@ -1580,26 +1990,83 @@
       // 支付
       const payModal = ref(false);
       const payStage = ref('deposit');
-      const payAmount = ref(0);
+      const payAmount = ref(0);   // 订单小计（USD）
       const payForm = ref({ method: 'usdt', reference: '', file: null });
-      const payMethods = [
-        { key: 'paypal', label: 'PayPal / Card' },
-        { key: 'usdt', label: 'USDT (TRC20)' },
-        { key: 'uid', label: 'Exchange UID transfer' }
-      ];
+
+      const payMethods = computed(() => {
+        const list = [];
+        const s = settings.value || {};
+        if (s.binance_uid) {
+          list.push({ key: 'binance', label: 'Binance UID (0 Fee Instant)', badge: '0% Fee', badgeCls: 'bg-emerald-100 text-emerald-700' });
+        }
+        if (s.okx_uid) {
+          list.push({ key: 'okx', label: 'OKX UID (0 Fee Instant)', badge: '0% Fee', badgeCls: 'bg-emerald-100 text-emerald-700' });
+        }
+        list.push({ key: 'usdt', label: 'USDT (TRC20)', badge: '+Network Fee', badgeCls: 'bg-amber-100 text-amber-700' });
+        list.push({ key: 'paypal', label: 'PayPal / Card', badge: null, badgeCls: '' });
+        return list;
+      });
+
+      const payBreakdown = computed(() => {
+        const subtotal = Number(payAmount.value || 0);
+        const m = payForm.value.method;
+        let fee = 0;
+        if (m === 'usdt') {
+          fee = Number((settings.value || {}).usdt_fee || 0);
+        } else if (m === 'paypal') {
+          const rate = Number((settings.value || {}).paypal_fee_rate || 0) / 100;
+          const fixed = Number((settings.value || {}).paypal_fee_fixed || 0);
+          fee = rate < 1 ? (subtotal + fixed) / (1 - rate) - subtotal : 0;
+        }
+        return { subtotal, fee, total: subtotal + fee };
+      });
+
+      const feeLabel = computed(() => {
+        const m = payForm.value.method;
+        if (m === 'binance' || m === 'okx') return 'Payment Processing Fee (0%)';
+        if (m === 'usdt') return 'USDT (TRC20) Network & Processing Fee';
+        return 'PayPal Processing Fee';
+      });
+
+      const referencePlaceholder = computed(() => {
+        const m = payForm.value.method;
+        if (m === 'binance' || m === 'okx') return 'Transaction reference (optional)';
+        if (m === 'usdt') return 'Transaction Hash (TxID)';
+        return 'PayPal transaction ID';
+      });
+
+      const copyText = async (text) => {
+        if (!text) return;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showBanner('Copied', 'success');
+        } catch (e) { showBanner('Copy failed'); }
+      };
+
       const canPayDeposit = computed(() => currentOrder.value && currentOrder.value.status === 'AWAITING_PAYMENT' && currentOrder.value.payment_status !== 'DEPOSIT_PENDING');
       const canPayFinal = computed(() => currentOrder.value && currentOrder.value.status === 'SHIPPING_DUE' && currentOrder.value.payment_status !== 'FINAL_PENDING');
 
       const openPay = (stage) => {
         payStage.value = stage;
         payAmount.value = stage === 'deposit' ? depositOf(currentOrder.value) : Number(currentOrder.value.intl_shipping || 0);
-        payForm.value = { method: 'usdt', reference: '', file: null };
+        const list = payMethods.value;
+        payForm.value = { method: list.length ? list[0].key : 'usdt', reference: '', file: null };
         payModal.value = true;
       };
       const onProofFile = (e) => { const f = (e.target.files || [])[0]; if (f) payForm.value.file = f; };
 
       const submitPayment = async () => {
-        if (!payForm.value.reference.trim()) { showBanner('Please enter the transaction ID / UID'); return; }
+        const needRef = payForm.value.method === 'usdt' || payForm.value.method === 'paypal';
+        if (needRef && !payForm.value.reference.trim()) { showBanner('Please enter the transaction ID / TxID'); return; }
         submitting.value = true;
         try {
           let proofUrl = null;
@@ -1611,8 +2078,10 @@
           }
           const { error: pe } = await sb.from('shop_payments').insert({
             order_id: currentOrder.value.id, user_id: session.value.user.id,
-            stage: payStage.value, method: payForm.value.method, amount: payAmount.value,
-            reference: payForm.value.reference.trim(), proof_url: proofUrl, status: 'pending'
+            stage: payStage.value, method: payForm.value.method,
+            amount: payBreakdown.value.total,
+            reference: payForm.value.reference.trim() || ('UID-' + currentOrder.value.order_no),
+            proof_url: proofUrl, status: 'pending'
           });
           if (pe) throw pe;
           const newPayStatus = payStage.value === 'deposit' ? 'DEPOSIT_PENDING' : 'FINAL_PENDING';
@@ -1646,13 +2115,34 @@
       // 管理员
       const quoteForm = ref({ item_price: 0, domestic_shipping: 0, service_fee: 0, insurance: 0, intl_shipping: 0 });
 
+      // 服务费：百分比与「单笔最低服务费（CNY）」取较大值
+      const calcServiceFee = (itemPriceUsd) => {
+        const pct = Number(settings.value.service_fee_percent || 0);
+        const minCny = Number(settings.value.min_service_fee_cny || 0);
+        const cnyRate = Number(fxRates.value.CNY) || FALLBACK_RATES.CNY;
+        const pctFee = Number(itemPriceUsd || 0) * pct / 100;
+        const minFeeUsd = cnyRate > 0 ? minCny / cnyRate : 0;
+        return Math.max(pctFee, minFeeUsd);
+      };
+      const autoServiceFee = () => {
+        quoteForm.value.service_fee = Math.round(calcServiceFee(quoteForm.value.item_price) * 100) / 100;
+      };
+      const minFeeUsd = computed(() => {
+        const minCny = Number(settings.value.min_service_fee_cny || 0);
+        const cnyRate = Number(fxRates.value.CNY) || FALLBACK_RATES.CNY;
+        return cnyRate > 0 ? minCny / cnyRate : 0;
+      });
+
       const saveQuote = async () => {
         submitting.value = true;
         try {
+          const itemPrice = Number(quoteForm.value.item_price || 0);
+          // 自动应用「单笔最低服务费」：取百分比费与最低费中较大者
+          const effectiveFee = Math.max(Number(quoteForm.value.service_fee || 0), calcServiceFee(itemPrice));
           const patch = {
-            item_price: Number(quoteForm.value.item_price || 0),
+            item_price: itemPrice,
             domestic_shipping: Number(quoteForm.value.domestic_shipping || 0),
-            service_fee: Number(quoteForm.value.service_fee || 0),
+            service_fee: Math.round(effectiveFee * 100) / 100,
             insurance: Number(quoteForm.value.insurance || 0)
           };
           if (currentOrder.value.status === 'NEW') patch.status = 'AWAITING_PAYMENT';
@@ -1808,8 +2298,13 @@
         submitting.value = true;
         try {
           const patch = {
-            service_fee_fixed: Number(settingsForm.value.service_fee_fixed || 0),
             service_fee_percent: Number(settingsForm.value.service_fee_percent || 0),
+            min_service_fee_cny: Number(settingsForm.value.min_service_fee_cny || 0),
+            paypal_fee_rate: Number(settingsForm.value.paypal_fee_rate || 0),
+            paypal_fee_fixed: Number(settingsForm.value.paypal_fee_fixed || 0),
+            usdt_fee: Number(settingsForm.value.usdt_fee || 0),
+            binance_uid: (settingsForm.value.binance_uid || '').trim(),
+            okx_uid: (settingsForm.value.okx_uid || '').trim(),
             usdt_address: (settingsForm.value.usdt_address || '').trim(),
             paypal_link: (settingsForm.value.paypal_link || '').trim(),
             support_telegram: (settingsForm.value.support_telegram || '').trim(),
@@ -1848,6 +2343,7 @@
         const tg = window.Telegram && window.Telegram.WebApp;
         if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 
+        await loadFx();
         await loadSettings();
         const { data } = await sb.auth.getSession();
         session.value = data.session;
@@ -1883,13 +2379,15 @@
         route, session, isAdmin, banner, submitting, loading, loadingOrder, preview,
         mobileMenu, toggleMobileMenu, toggleLang, lang,
         steps, openStep, toggleStep,
+        faqs, faqOpen, toggleFaq,
         telegramHref, whatsappHref, supportOpen, toggleSupport,
         orders, adminOrders, adminOrdersAll, adminFilter, adminTabs, adminCount,
         currentOrder, messages, msgDraft, addresses, pendingPayments,
         settings, settingsForm,
         authTab, authLoading, auth, submitAuth, signOut,
         profileEmail, profileForm, saveProfile,
-        money, fmtDate, shortUrl, statusMeta, depositOf, totalOf, paymentHint,
+        money, price, currency, fxRates, onCurrencyChange, fmtDate, shortUrl,
+        statusMeta, depositOf, totalOf, paymentHint, minFeeUsd, autoServiceFee,
         orderMode, orderForm, onProductFiles, submitOrder,
         batchItems, addBatchItem, removeBatchItem, submitBatch,
         bulkFileName, bulkRows, bulkNotice, bulkValidCount,
@@ -1898,6 +2396,7 @@
         editModal, editForm, openEdit, onEditFiles, saveEditedOrder,
         cancelOrder,
         payModal, payStage, payAmount, payForm, payMethods, canPayDeposit, canPayFinal,
+        payBreakdown, feeLabel, referencePlaceholder, copyText,
         openPay, onProofFile, submitPayment,
         sendMessage, quoteForm, saveQuote, saveIntlShipping, setStatus,
         shipModal, shipForm, openShip, confirmShip, verifyPayment,
