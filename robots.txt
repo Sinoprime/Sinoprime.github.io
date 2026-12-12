@@ -1,6 +1,7 @@
 # robots.txt for https://sinoprime.github.io
 User-agent: *
 Allow: /
+Allow: /guides/
 Disallow: /admin
 Disallow: /api
 Disallow: /settings
@@ -8,6 +9,7 @@ Disallow: /checkout
 
 User-agent: Googlebot
 Allow: /
+Allow: /guides/
 Disallow: /admin
 Disallow: /api
 Disallow: /settings
@@ -15,6 +17,7 @@ Disallow: /checkout
 
 User-agent: Bingbot
 Allow: /
+Allow: /guides/
 Disallow: /admin
 Disallow: /api
 Disallow: /settings
